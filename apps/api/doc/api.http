@@ -1,0 +1,545 @@
+###############################################################################
+# Professional Backend API - Complete Testing & Documentation
+# Base URL: http://localhost:3000
+# Version: 1.0.0
+###
+
+@baseUrl = http://localhost:3000
+@adminToken = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4NDJjMWUyODdmMTVkMWY1Nzc2MDE3NSIsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3NDkyMDc4MzgsImV4cCI6MTc0OTI5NDIzOH0.afOhkwj6nT8IZvSUJFiaAGEUcgV3kVQlw_NFVp3mFqE
+@refreshToken = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4NDJjMWUyODdmMTVkMWY1Nzc2MDE3NSIsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3NDkyMDU0NzQsImV4cCI6MTc0OTgxMDI3NH0.MF2mgjHaRD7fnjuWqY-dluWzrWiA0GFkNNNUnr14SUo
+###
+# 🏠 ROOT & HEALTH CHECK
+###
+GET {{baseUrl}}/
+###
+GET {{baseUrl}}/api/public/health
+###
+# 🔐 AUTHENTICATION ENDPOINTS
+###
+# @name adminLogin
+POST {{baseUrl}}/api/admin/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "password"
+}
+###
+# @name refreshToken
+POST {{baseUrl}}/api/admin/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+###
+GET {{baseUrl}}/api/admin/auth/profile
+Authorization: {{adminToken}}
+###
+POST {{baseUrl}}/api/admin/auth/logout
+Authorization: {{adminToken}}
+###
+# 👥 USER MANAGEMENT (Admin Only)
+###
+GET {{baseUrl}}/api/admin/users?page=1&limit=10&sort=createdAt&order=desc
+Authorization: {{adminToken}}
+###
+GET {{baseUrl}}/api/admin/users/stats
+Authorization: {{adminToken}}
+###
+GET {{baseUrl}}/api/admin/users/6842b082f79c1e65707baa69
+Authorization: {{adminToken}}
+###
+POST {{baseUrl}}/api/admin/users
+Authorization: {{adminToken}}
+Content-Type: application/json
+
+{
+  "username": "editor12ss",
+  "email": "editor12ss@test.com",
+  "password": "password",
+  "role": "editor"
+}
+###
+PUT {{baseUrl}}/api/admin/users/6842c512fff92d0114be3f56
+Authorization: {{adminToken}}
+Content-Type: application/json
+
+{
+  "username": "updated_username", 
+  "role": "editor"
+}
+###
+PUT {{baseUrl}}/api/admin/users/6842c512fff92d0114be3f56/password
+Authorization: {{adminToken}}
+Content-Type: application/json
+
+{
+  "password": "password"
+}
+###
+DELETE {{baseUrl}}/api/admin/users/6842c600f4bc9bb713b32be8
+Authorization: {{adminToken}}
+###
+# 📦 PRODUCT ENDPOINTS
+###
+GET {{baseUrl}}/api/public/products?page=1&limit=10&lang=en
+###
+GET {{baseUrl}}/api/public/products?category=CATEGORY_ID&featured=true&search=organic&page=1&limit=5&lang=ar
+###
+GET {{baseUrl}}/api/public/products/PRODUCT_ID_HERE?lang=en
+###
+GET {{baseUrl}}/api/admin/products?page=1&limit=10&sort=createdAt&order=desc
+Authorization: {{adminToken}}
+###
+POST {{baseUrl}}/api/admin/products
+Authorization: {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": {
+    "en": "Premium Organic Honey",
+    "ar": "عسل عضوي فاخر"
+  },
+  "description": {
+    "en": "Pure organic honey sourced from wildflower meadows. Rich in antioxidants and natural enzymes.",
+    "ar": "عسل عضوي نقي من مروج الزهور البرية. غني بمضادات الأكسدة والإنزيمات الطبيعية."
+  },
+  "category": "CATEGORY_ID_HERE",
+  "images": [
+    "https://example.com/honey1.jpg",
+    "https://example.com/honey2.jpg"
+  ],
+  "certifications": [
+    {
+      "type": "HALAL",
+      "image": "https://example.com/halal-cert.jpg"
+    },
+    {
+      "type": "EU Organic",
+      "image": "https://example.com/organic-cert.jpg"
+    }
+  ],
+  "hsCode": "0409.00.00",
+  "isFeatured": true
+}
+###
+PUT {{baseUrl}}/api/admin/products/PRODUCT_ID_HERE
+Authorization: {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": {
+    "en": "Updated Product Name",
+    "ar": "اسم المنتج المحدث"
+  },
+  "isFeatured": false
+}
+###
+DELETE {{baseUrl}}/api/admin/products/PRODUCT_ID_HERE
+Authorization: {{adminToken}}
+###
+# 🏷️ CATEGORY ENDPOINTS
+###
+GET {{baseUrl}}/api/public/categories?page=1&limit=10&lang=en
+###
+GET {{baseUrl}}/api/public/categories/dried-fruits?page=1&limit=5&lang=ar
+###
+GET {{baseUrl}}/api/admin/categories?page=1&limit=10&sort=name.en&order=asc
+Authorization: {{adminToken}}
+###
+GET {{baseUrl}}/api/admin/categories/stats
+Authorization: {{adminToken}}
+###
+POST {{baseUrl}}/api/admin/categories
+Authorization: {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": {
+    "en": "Dried Fruits1",
+    "ar": "الفواكه المجففة1"
+  },
+  "slug": "dried-fruits1",
+  "image": "https://example.com/dried-fruits.jpg"
+}
+###
+PUT {{baseUrl}}/api/admin/categories/6842c828856155adcdf88df6
+Authorization: {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": {
+    "en": "Premium Dried Fruits",
+    "ar": "الفواكه المجففة الفاخرة"
+  },
+  "slug": "premium-dried-fruits",
+  "image": "https://example.com/premium-dried-fruits.jpg"
+}
+###
+DELETE {{baseUrl}}/api/admin/categories/6842cf40bd135744064db821
+Authorization: {{adminToken}}
+###
+# 📞 CONTACT ENDPOINTS
+###
+POST {{baseUrl}}/api/public/contact
+Content-Type: application/json
+
+{
+  "companyName": "ABC Trading Company",
+  "email": "contact@abctrading.com",
+  "products": [
+    "PRODUCT_ID_1",
+    "PRODUCT_ID_2"
+  ],
+  "message": "We are interested in importing your organic products to our market. Please provide pricing and minimum order quantities.",
+  "gdprConsent": true,
+  "language": "en"
+}
+###
+GET {{baseUrl}}/api/admin/contacts?page=1&limit=10&status=new&language=en&sort=createdAt&order=desc
+Authorization: {{adminToken}}
+###
+GET {{baseUrl}}/api/admin/contacts/stats
+Authorization: {{adminToken}}
+###
+GET {{baseUrl}}/api/admin/contacts/CONTACT_ID_HERE
+Authorization: {{adminToken}}
+###
+PATCH {{baseUrl}}/api/admin/contacts/CONTACT_ID_HERE/status
+Authorization: {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "replied"
+}
+###
+PATCH {{baseUrl}}/api/admin/contacts/bulk-status
+Authorization: {{adminToken}}
+Content-Type: application/json
+
+{
+  "contactIds": [
+    "CONTACT_ID_1",
+    "CONTACT_ID_2",
+    "CONTACT_ID_3"
+  ],
+  "status": "archived"
+}
+###
+DELETE {{baseUrl}}/api/admin/contacts/CONTACT_ID_HERE
+Authorization: {{adminToken}}
+###
+# 📁 FILE UPLOAD ENDPOINTS
+###
+POST {{baseUrl}}/api/admin/upload/image
+Authorization: {{adminToken}}
+Content-Type: multipart/form-data
+
+< ./test-image.jpg
+###
+POST {{baseUrl}}/api/admin/upload/images
+Authorization: {{adminToken}}
+Content-Type: multipart/form-data
+
+< ./test-image1.jpg
+< ./test-image2.jpg
+###
+GET {{baseUrl}}/api/admin/upload/IMAGE_FILENAME.jpg/info
+Authorization: {{adminToken}}
+###
+DELETE {{baseUrl}}/api/admin/upload/IMAGE_FILENAME.jpg
+Authorization: {{adminToken}}
+###
+# 🔍 ADVANCED FILTERING & SEARCH EXAMPLES
+###
+GET {{baseUrl}}/api/public/products?search=عضوي&lang=ar&page=1&limit=5
+###
+GET {{baseUrl}}/api/public/products?featured=true&lang=en&sort=createdAt&order=desc
+###
+GET {{baseUrl}}/api/public/products?category=CATEGORY_ID&page=2&limit=8&lang=en
+###
+GET {{baseUrl}}/api/admin/categories?sort=productCount&order=desc&page=1&limit=5
+Authorization: {{adminToken}}
+###
+GET {{baseUrl}}/api/admin/contacts?status=new&language=ar&page=1&limit=20
+Authorization: {{adminToken}}
+###
+GET {{baseUrl}}/api/admin/contacts?search=trading&page=1&limit=10
+Authorization: {{adminToken}}
+###
+# 🌐 BILINGUAL CONTENT EXAMPLES
+###
+GET {{baseUrl}}/api/public/products?lang=ar
+Accept-Language: ar
+
+HTTP/1.1 200  - OK
+content-security-policy: default-src 'self';style-src 'self' 'unsafe-inline';script-src 'self';img-src 'self' data: https:;connect-src 'self';font-src 'self';object-src 'none';media-src 'self';frame-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'self';script-src-attr 'none';upgrade-insecure-requests
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: cross-origin
+origin-agent-cluster: ?1
+referrer-policy: no-referrer
+strict-transport-security: max-age=15552000; includeSubDomains
+x-content-type-options: nosniff
+x-dns-prefetch-control: off
+x-download-options: noopen
+x-frame-options: SAMEORIGIN
+x-permitted-cross-domain-policies: none
+x-xss-protection: 0
+vary: Origin
+access-control-allow-credentials: true
+ratelimit-policy: 100;w=900
+ratelimit-limit: 100
+ratelimit-remaining: 99
+ratelimit-reset: 900
+content-language: ar
+content-type: application/json; charset=utf-8
+content-length: 2209
+etag: W/"8a1-PhlaOTn3rNmI5Fc0rZGjkJZ0+BM"
+date: Sat, 07 Jun 2025 09:04:18 GMT
+connection: close
+###
+GET {{baseUrl}}/api/public/products?lang=ar
+Accept-Language: en
+
+HTTP/1.1 200  - OK
+content-security-policy: default-src 'self';style-src 'self' 'unsafe-inline';script-src 'self';img-src 'self' data: https:;connect-src 'self';font-src 'self';object-src 'none';media-src 'self';frame-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'self';script-src-attr 'none';upgrade-insecure-requests
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: cross-origin
+origin-agent-cluster: ?1
+referrer-policy: no-referrer
+strict-transport-security: max-age=15552000; includeSubDomains
+x-content-type-options: nosniff
+x-dns-prefetch-control: off
+x-download-options: noopen
+x-frame-options: SAMEORIGIN
+x-permitted-cross-domain-policies: none
+x-xss-protection: 0
+vary: Origin
+access-control-allow-credentials: true
+ratelimit-policy: 100;w=900
+ratelimit-limit: 100
+ratelimit-remaining: 97
+ratelimit-reset: 888
+content-language: ar
+content-type: application/json; charset=utf-8
+content-length: 2209
+etag: W/"8a1-PhlaOTn3rNmI5Fc0rZGjkJZ0+BM"
+date: Sat, 07 Jun 2025 09:04:30 GMT
+connection: close
+###
+GET {{baseUrl}}/api/public/categories/الفواكه-العضوية?lang=ar
+
+HTTP/1.1 404  - Not Found
+content-security-policy: default-src 'self';style-src 'self' 'unsafe-inline';script-src 'self';img-src 'self' data: https:;connect-src 'self';font-src 'self';object-src 'none';media-src 'self';frame-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'self';script-src-attr 'none';upgrade-insecure-requests
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: cross-origin
+origin-agent-cluster: ?1
+referrer-policy: no-referrer
+strict-transport-security: max-age=15552000; includeSubDomains
+x-content-type-options: nosniff
+x-dns-prefetch-control: off
+x-download-options: noopen
+x-frame-options: SAMEORIGIN
+x-permitted-cross-domain-policies: none
+x-xss-protection: 0
+vary: Origin
+access-control-allow-credentials: true
+ratelimit-policy: 100;w=900
+ratelimit-limit: 100
+ratelimit-remaining: 98
+ratelimit-reset: 896
+content-language: ar
+set-cookie: i18next=ar; Path=/; Expires=Sun, 07 Jun 2026 09:26:48 GMT; SameSite=Strict
+x-content-direction: rtl
+content-type: application/json; charset=utf-8
+content-length: 92
+etag: W/"5c-3RueFmH2flD/H+HgPqDQ+cjb/3s"
+date: Sat, 07 Jun 2025 09:26:48 GMT
+connection: close
+###
+GET {{baseUrl}}/api/public/categories/organic-fruits?lang=ar
+
+HTTP/1.1 404  - Not Found
+content-security-policy: default-src 'self';style-src 'self' 'unsafe-inline';script-src 'self';img-src 'self' data: https:;connect-src 'self';font-src 'self';object-src 'none';media-src 'self';frame-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'self';script-src-attr 'none';upgrade-insecure-requests
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: cross-origin
+origin-agent-cluster: ?1
+referrer-policy: no-referrer
+strict-transport-security: max-age=15552000; includeSubDomains
+x-content-type-options: nosniff
+x-dns-prefetch-control: off
+x-download-options: noopen
+x-frame-options: SAMEORIGIN
+x-permitted-cross-domain-policies: none
+x-xss-protection: 0
+vary: Origin
+access-control-allow-credentials: true
+ratelimit-policy: 100;w=900
+ratelimit-limit: 100
+ratelimit-remaining: 99
+ratelimit-reset: 900
+content-language: ar
+set-cookie: i18next=ar; Path=/; Expires=Sun, 07 Jun 2026 09:26:44 GMT; SameSite=Strict
+x-content-direction: rtl
+content-type: application/json; charset=utf-8
+content-length: 92
+etag: W/"5c-3RueFmH2flD/H+HgPqDQ+cjb/3s"
+date: Sat, 07 Jun 2025 09:26:45 GMT
+connection: close
+###
+# 📊 STATISTICS & ANALYTICS ENDPOINTS
+###
+GET {{baseUrl}}/api/admin/users/stats
+Authorization: {{adminToken}}
+###
+GET {{baseUrl}}/api/admin/categories/stats
+Authorization: {{adminToken}}
+###
+GET {{baseUrl}}/api/admin/contacts/stats
+Authorization: {{adminToken}}
+###
+# ⚠️ ERROR TESTING SCENARIOS
+###
+GET {{baseUrl}}/api/public/products/invalid-id
+###
+GET {{baseUrl}}/api/public/products/507f1f77bcf86cd799439011
+###
+GET {{baseUrl}}/api/admin/users
+# No Authorization header
+###
+POST {{baseUrl}}/api/admin/auth/login
+Content-Type: application/json
+
+{
+  "username": "invalid",
+  "password": "wrong"
+}
+###
+POST {{baseUrl}}/api/public/contact
+Content-Type: application/json
+
+{
+  "companyName": "Test Company",
+  "email": "test@example.com",
+  "products": ["507f1f77bcf86cd799439011"],
+  "message": "Test message for rate limiting",
+  "gdprConsent": true,
+  "language": "en"
+}
+###
+POST {{baseUrl}}/api/admin/products
+Authorization: {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": {
+    "en": ""
+  }
+}
+###
+# 🔄 PAGINATION EXAMPLES
+###
+GET {{baseUrl}}/api/public/products?page=1&limit=5
+###
+GET {{baseUrl}}/api/public/products?page=2&limit=5
+###
+GET {{baseUrl}}/api/public/products?page=1&limit=50
+###
+GET {{baseUrl}}/api/public/products?sort=createdAt&order=desc&page=1&limit=10
+###
+GET {{baseUrl}}/api/public/products?sort=name.en&order=asc&page=1&limit=10
+###
+# 🎯 SPECIFIC USE CASES
+###
+GET {{baseUrl}}/api/public/products?featured=true&limit=6&lang=en
+###
+GET {{baseUrl}}/api/public/categories/organic-fruits?page=1&limit=12&lang=en
+###
+GET {{baseUrl}}/api/admin/contacts?status=new&page=1&limit=10&sort=createdAt&order=desc
+Authorization: {{adminToken}}
+###
+GET {{baseUrl}}/api/admin/products?featured=true&page=1&limit=5&sort=createdAt&order=desc
+Authorization: {{adminToken}}
+###
+GET {{baseUrl}}/api/admin/categories?page=1&limit=100
+Authorization: {{adminToken}}
+###
+# 📝 NOTES & USAGE INSTRUCTIONS
+###
+
+# 1. Replace {{baseUrl}} with your actual server URL
+# 2. Replace {{adminToken}} with actual JWT token from login response
+# 3. Replace placeholder IDs (USER_ID_HERE, PRODUCT_ID_HERE, etc.) with real IDs
+# 4. For file uploads, ensure test image files exist in the same directory
+# 5. Some endpoints require admin role, others allow editor role
+# 6. Rate limiting is applied - wait between requests if testing limits
+# 7. All timestamps are in ISO 8601 format
+# 8. Pagination starts from page 1
+# 9. Default language is English if not specified
+# 10. GDPR consent is required for contact form submissions
+###
+# 🔧 ENVIRONMENT VARIABLES NEEDED
+###
+
+# NODE_ENV=development
+# PORT=3000
+# MONGODB_URI=mongodb://localhost:27017/professional_backend
+# JWT_SECRET=your-super-secret-jwt-key-here
+# JWT_REFRESH_SECRET=your-super-secret-refresh-key-here
+# JWT_EXPIRES_IN=15m
+# JWT_REFRESH_EXPIRES_IN=7d
+# BCRYPT_ROUNDS=12
+# MAX_FILE_SIZE=3145728
+# RATE_LIMIT_WINDOW_MS=900000
+# RATE_LIMIT_MAX_REQUESTS=100
+# ALLOWED_ORIGINS=http://localhost:3000,http://localhost:3001
+# BASE_URL=http://localhost:3000
+# LOG_LEVEL=info
+###
+# 📋 RESPONSE FORMATS
+###
+
+# Success Response:
+# {
+#   "success": true,
+#   "data": {...},
+#   "message": "Operation successful"
+# }
+
+# Paginated Response:
+# {
+#   "success": true,
+#   "data": [...],
+#   "message": "Data retrieved successfully",
+#   "pagination": {
+#     "page": 1,
+#     "limit": 10,
+#     "total": 100,
+#     "totalPages": 10
+#   }
+# }
+
+# Error Response:
+# {
+#   "success": false,
+#   "error": {
+#     "code": "ERROR_CODE",
+#     "message": "Error description",
+#     "details": {...}
+#   }
+# }
+###
+# 🚀 QUICK START TESTING SEQUENCE
+###
+
+# 1. Test health check
+# 2. Login as admin
+# 3. Get user profile
+# 4. Get all categories
+# 5. Get all products
+# 6. Submit contact form
+# 7. View contact submissions (admin)
+# 8. Upload an image
+# 9. Create a new product
+# 10. Test logout

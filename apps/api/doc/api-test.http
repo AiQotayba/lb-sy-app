@@ -1,0 +1,45 @@
+/*
+ 
+IMAGE_PATH="C:\Users\USER\Desktop\imges\b4d5566b-f1ea-4cea-b897-76a589131942.jpg"
+ADMIN_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4NDJjMWUyODdmMTVkMWY1Nzc2MDE3NSIsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3NDkyMDc4MzgsImV4cCI6MTc0OTI5NDIzOH0.afOhkwj6nT8IZvSUJFiaAGEUcgV3kVQlw_NFVp3mFqE" 
+echo "Uploading $IMAGE_PATH..." 
+curl -X POST \
+  -H "Authorization: Bearer $ADMIN_TOKEN" \
+  -F "images=@$IMAGE_PATH" \
+  http://localhost:3000/api/admin/upload/images
+
+echo
+echo "Upload attempt finished."
+*/
+@baseUrl = http://localhost:3000
+@adminToken = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4NDJjMWUyODdmMTVkMWY1Nzc2MDE3NSIsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3NDkyNDI3NDksImV4cCI6MTc0OTMyOTE0OX0.OiJUQwuwl-heS6TYpN8Qz7ICw9bQLCSn-S4HqHDwAIc
+@refreshToken = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4NDJjMWUyODdmMTVkMWY1Nzc2MDE3NSIsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3NDkyMDU0NzQsImV4cCI6MTc0OTgxMDI3NH0.MF2mgjHaRD7fnjuWqY-dluWzrWiA0GFkNNNUnr14SUo
+###
+GET http://localhost:3000/api/public/products?featured=true&limit=6&lang=ar
+
+
+HTTP/1.1 200  - OK
+content-security-policy: default-src 'self';style-src 'self' 'unsafe-inline';script-src 'self';img-src 'self' data: https:;connect-src 'self';font-src 'self';object-src 'none';media-src 'self';frame-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'self';script-src-attr 'none';upgrade-insecure-requests
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: cross-origin
+origin-agent-cluster: ?1
+referrer-policy: no-referrer
+strict-transport-security: max-age=15552000; includeSubDomains
+x-content-type-options: nosniff
+x-dns-prefetch-control: off
+x-download-options: noopen
+x-frame-options: SAMEORIGIN
+x-permitted-cross-domain-policies: none
+x-xss-protection: 0
+vary: Origin
+access-control-allow-credentials: true
+ratelimit-policy: 100;w=900
+ratelimit-limit: 100
+ratelimit-remaining: 99
+ratelimit-reset: 900
+content-language: ar
+content-type: application/json; charset=utf-8
+content-length: 2208
+etag: W/"8a0-6sq2JTTwNpwIaja78aX286A3Hzs"
+date: Sat, 07 Jun 2025 08:53:46 GMT
+connection: close

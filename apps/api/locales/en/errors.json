@@ -1,0 +1,22 @@
+{
+  "validationError": "Validation failed",
+  "requiredField": "This field is required",
+  "invalidEmail": "Please enter a valid email address",
+  "passwordTooShort": "Password must be at least {{min}} characters long",
+  "passwordTooLong": "Password cannot exceed {{max}} characters",
+  "usernameTaken": "This username is already taken",
+  "emailTaken": "This email is already registered",
+  "invalidFileType": "Invalid file type. Allowed types: {{types}}",
+  "fileTooLarge": "File size exceeds the maximum limit of {{size}}MB",
+  "tooManyFiles": "Maximum {{max}} files allowed",
+  "rateLimitExceeded": "Too many requests. Please try again later",
+  "serverError": "Internal server error. Please try again later",
+  "notFound": "The requested resource was not found",
+  "unauthorized": "Authentication required",
+  "forbidden": "Access denied",
+  "conflict": "Resource already exists",
+  "badRequest": "Invalid request data",
+  "methodNotAllowed": "HTTP method not allowed",
+  "unsupportedMediaType": "Unsupported media type",
+  "payloadTooLarge": "Request payload too large"
+}
