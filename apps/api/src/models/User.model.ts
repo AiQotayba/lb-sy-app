@@ -19,7 +19,6 @@ const UserSchema = new Schema<IUser, IUserModel, IUserMethods>(
       trim: true,
       minlength: [3, "Username must be at least 3 characters"],
       maxlength: [50, "Username cannot exceed 50 characters"],
-      index: true,
     },
     email: {
       type: String,
@@ -65,8 +64,7 @@ const UserSchema = new Schema<IUser, IUserModel, IUserMethods>(
   },
 )
 
-// Indexes for performance
-UserSchema.index({ username: 1 })
+// Indexes for performance 
 UserSchema.index({ role: 1 })
 UserSchema.index({ lastLogin: -1 })
 

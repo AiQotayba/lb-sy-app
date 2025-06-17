@@ -3,5 +3,23 @@
     {
       "mode": "auto"
     }
+  ],
+  "files.exclude": {
+    "**/.git": true,
+    "**/.svn": true,
+    "**/.hg": true,
+    "**/CVS": true,
+    "**/.DS_Store": true,
+    "**/Thumbs.db": true,
+    "**/node_modules": true,
+    "apps/web/app/page.tsx": true,
+    "apps/web/components/ui": true,
+    "apps/web/.next": true
+  },
+  "hide-files.files": [
+    "apps/web/app/page.tsx",
+    "apps/web/components/ui",
+    "apps/web/.next",
+    "apps/web/node_modules"
   ]
 }

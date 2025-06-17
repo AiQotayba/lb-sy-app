@@ -4,7 +4,7 @@ import helmet from "helmet"
 import path from "path"
 import { publicRoutes } from "@/routes/public.routes"
 import { adminRoutes } from "@/routes/admin.routes"
-import Seed from "@/seed"
+// import Seed from "@/seed"
 import { errorHandler, notFoundHandler } from "@/middlewares/error.middleware"
 import { logger } from "@/utils/logger"
 
@@ -90,7 +90,7 @@ export const createApp = (): Application => {
   // API routes
   app.use("/api/public", publicRoutes)
   app.use("/api/admin", adminRoutes)
-  app.use("/api/seed", Seed)
+  // app.use("/api/seed", Seed)
 
   // ==================== ERROR HANDLING ====================
 

@@ -15,7 +15,7 @@ echo "Upload attempt finished."
 @adminToken = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4NDJjMWUyODdmMTVkMWY1Nzc2MDE3NSIsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3NDkyNDI3NDksImV4cCI6MTc0OTMyOTE0OX0.OiJUQwuwl-heS6TYpN8Qz7ICw9bQLCSn-S4HqHDwAIc
 @refreshToken = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4NDJjMWUyODdmMTVkMWY1Nzc2MDE3NSIsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3NDkyMDU0NzQsImV4cCI6MTc0OTgxMDI3NH0.MF2mgjHaRD7fnjuWqY-dluWzrWiA0GFkNNNUnr14SUo
 ###
-GET http://localhost:3000/api/public/products?featured=true&limit=6&lang=ar
+GET http://localhost:4000/api/public/products
 
 
 HTTP/1.1 200  - OK

@@ -61,7 +61,6 @@ const CategorySchema = new Schema<ICategory>(
 
 // Indexes for performance and text search
 CategorySchema.index({ "name.en": "text", "name.ar": "text" })
-CategorySchema.index({ "slug": 1 }) 
 CategorySchema.index({ createdAt: -1 })
 
 // Virtual for product count

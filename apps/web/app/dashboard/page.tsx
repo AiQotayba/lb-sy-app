@@ -1,38 +1,36 @@
 "use client"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { useLanguage } from "@/hooks/use-language"
-import { useAuth } from "@/hooks/use-auth"
+import { useAuth } from "@/app/providers/auth-provider"
 import { Package, Users, MessageSquare, FolderOpen } from "lucide-react"
 
 export default function DashboardPage() {
-  const { t } = useLanguage()
   const { user } = useAuth()
 
   const stats = [
     {
-      title: t("nav.products", "Products"),
+      title: "Products",
       value: "24",
       description: "Total products in catalog",
       icon: Package,
       color: "text-blue-600",
     },
     {
-      title: t("nav.categories", "Categories"),
+      title: "Categories",
       value: "8",
       description: "Product categories",
       icon: FolderOpen,
       color: "text-green-600",
     },
     {
-      title: t("nav.contacts", "Contacts"),
+      title: "Contacts",
       value: "12",
       description: "New contact submissions",
       icon: MessageSquare,
       color: "text-orange-600",
     },
     {
-      title: t("nav.users", "Users"),
+      title: "Users",
       value: "3",
       description: "System users",
       icon: Users,
@@ -43,10 +41,8 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">{t("dashboard.title", "Dashboard")}</h1>
-        <p className="mt-2 text-gray-600">
-          {t("dashboard.welcome", "Welcome to Admin Dashboard")}, {user?.username}
-        </p>
+        <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
+        <p className="mt-2 text-gray-600">Welcome to Admin Dashboard, {user?.username}</p>
       </div>
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">

@@ -10,8 +10,7 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Loader2, Eye, EyeOff } from "lucide-react"
-import { useAuth } from "@/hooks/use-auth"
-import { useLanguage } from "@/hooks/use-language"
+import { useAuth } from "@/app/providers/auth-provider"
 
 export default function LoginPage() {
   const [username, setUsername] = useState("")
@@ -21,7 +20,6 @@ export default function LoginPage() {
   const [error, setError] = useState("")
 
   const { login } = useAuth()
-  const { t, toggleLanguage, language } = useLanguage()
   const router = useRouter()
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -43,21 +41,17 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
-          <h2 className="mt-6 text-3xl font-extrabold text-gray-900">{t("login.title", "Sign in to your account")}</h2>
-          <p className="mt-2 text-sm text-gray-600">{t("login.subtitle", "Access your admin dashboard")}</p>
+          <h2 className="mt-6 text-3xl font-extrabold text-gray-900">Sign in to your account</h2>
+          <p className="mt-2 text-sm text-gray-600">Access your admin dashboard</p>
         </div>
 
         <Card>
           <CardHeader>
             <div className="flex justify-between items-center">
-              <CardTitle>{t("login.welcome", "Welcome Back")}</CardTitle>
-              <Button variant="outline" size="sm" onClick={toggleLanguage} className="text-xs">
-                {language === "en" ? "العربية" : "English"}
-              </Button>
+              <CardTitle>Welcome Back</CardTitle>
+              {/* Language toggle removed */}
             </div>
-            <CardDescription>
-              {t("login.description", "Enter your credentials to access the admin panel")}
-            </CardDescription>
+            <CardDescription>Enter your credentials to access the admin panel</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -68,7 +62,7 @@ export default function LoginPage() {
               )}
 
               <div className="space-y-2">
-                <Label htmlFor="username">{t("login.username", "Username")}</Label>
+                <Label htmlFor="username">Username</Label>
                 <Input
                   id="username"
                   type="text"
@@ -76,12 +70,12 @@ export default function LoginPage() {
                   onChange={(e) => setUsername(e.target.value)}
                   required
                   disabled={isLoading}
-                  placeholder={t("login.usernamePlaceholder", "Enter your username")}
+                  placeholder="Enter your username"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password">{t("login.password", "Password")}</Label>
+                <Label htmlFor="password">Password</Label>
                 <div className="relative">
                   <Input
                     id="password"
@@ -90,7 +84,7 @@ export default function LoginPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     disabled={isLoading}
-                    placeholder={t("login.passwordPlaceholder", "Enter your password")}
+                    placeholder="Enter your password"
                   />
                   <Button
                     type="button"
@@ -107,12 +101,12 @@ export default function LoginPage() {
 
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {t("login.signIn", "Sign In")}
+                Sign In
               </Button>
             </form>
 
             <div className="mt-4 text-center text-sm text-gray-600">
-              <p>{t("login.demoCredentials", "Demo credentials:")}</p>
+              <p>Demo credentials:</p>
               <p>Username: admin | Password: password</p>
             </div>
           </CardContent>

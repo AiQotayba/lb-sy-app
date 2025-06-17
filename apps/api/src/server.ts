@@ -16,7 +16,7 @@ if (process.env.NODE_ENV === "production" && process.env.SENTRY_DSN) {
   })
 }
 
-const PORT = process.env.PORT || 3000
+const PORT = process.env.PORT || 4000
 const NODE_ENV = process.env.NODE_ENV || "development"
 
 async function startServer() {

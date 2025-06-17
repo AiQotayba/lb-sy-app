@@ -3,21 +3,19 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { useLanguage } from "@/hooks/use-language"
 import { LayoutDashboard, Package, FolderOpen, MessageSquare, Users, Settings } from "lucide-react"
 
 const navigation = [
-  { name: "nav.dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { name: "nav.products", href: "/dashboard/products", icon: Package },
-  { name: "nav.categories", href: "/dashboard/categories", icon: FolderOpen },
-  { name: "nav.contacts", href: "/dashboard/contacts", icon: MessageSquare },
-  { name: "nav.users", href: "/dashboard/users", icon: Users },
+  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { name: "Products", href: "/dashboard/products", icon: Package },
+  { name: "Categories", href: "/dashboard/categories", icon: FolderOpen },
+  { name: "Contacts", href: "/dashboard/contacts", icon: MessageSquare },
+  { name: "Users", href: "/dashboard/users", icon: Users },
   { name: "Settings", href: "/dashboard/settings", icon: Settings },
 ]
 
 export function DashboardSidebar() {
   const pathname = usePathname()
-  const { t } = useLanguage()
 
   return (
     <div className="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-64 lg:flex-col">
@@ -49,7 +47,7 @@ export function DashboardSidebar() {
                           )}
                           aria-hidden="true"
                         />
-                        {t(item.name, item.name)}
+                        {item.name}
                       </Link>
                     </li>
                   )
