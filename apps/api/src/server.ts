@@ -1,8 +1,8 @@
-import dotenv from "dotenv"
 import { createApp } from "@/app"
 import { connectDB } from "@/config/db"
 import { logger } from "@/utils/logger"
 import * as Sentry from "@sentry/node"
+import dotenv from "dotenv"
 
 // Load environment variables
 dotenv.config()
@@ -16,7 +16,7 @@ if (process.env.NODE_ENV === "production" && process.env.SENTRY_DSN) {
   })
 }
 
-const PORT = process.env.PORT || 4000
+const PORT = process.env.PORT || 4100
 const NODE_ENV = process.env.NODE_ENV || "development"
 
 async function startServer() {

@@ -1,9 +1,10 @@
+"use client"
 import { ArrowRight, Star } from "lucide-react";
-import { Button } from "../ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
-import { Badge } from "../ui/badge";
 import Link from "next/link";
 import { useState } from "react";
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 
 interface Product {
     id: string;
@@ -31,13 +32,13 @@ export default function ProductCard({ product }: { product: Product }) {
             {/* Image Container */}
             <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
                 {/* Badges */}
-                <div className="absolute top-3 left-3 z-10 flex flex-col gap-2">
+                {/* <div className="absolute top-3 left-3 z-10 flex flex-col gap-2">
                     {product.isNew && (
                         <Badge className="bg-green-500 hover:bg-green-600 text-white px-2 py-1 text-xs font-semibold">
                             جديد
                         </Badge>
                     )}
-                </div>
+                </div> */}
 
                 {/* Product Image */}
                 <img
@@ -55,7 +56,7 @@ export default function ProductCard({ product }: { product: Product }) {
                         variant="outline"
                         className="text-xs px-2 py-1 bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
                     >
-                        {product.category?.name}
+                        {product.category?.name.ar}
                     </Badge>
 
                     {product.isFeatured && (
@@ -98,16 +99,17 @@ export default function ProductCard({ product }: { product: Product }) {
                         <span className="text-xl font-bold text-red-600">
                             ${product.price}
                         </span>
-                        {product.originalPrice && product.originalPrice > product.price && (
+                        {/* {product.originalPrice && product.originalPrice > product.price && (
                             <span className="text-sm text-gray-400 line-through">
                                 ${product.originalPrice}
                             </span>
-                        )}
+                        )} */}
                     </div>
                 )}
 
                 {/* Action Button */}
                 <Button
+                    asChild
                     className={`w-full font-medium transition-all duration-200  bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 shadow-md hover:shadow-lg`}
                 >
                     <Link href={`/products/${product.id}`} className="flex items-center justify-center">

@@ -1,10 +1,5 @@
 import { Schema, model, type Document, type Types } from "mongoose"
 
-export interface ICertification {
-  type: string
-  image: string
-}
-
 export interface IProduct extends Document {
   _id: Types.ObjectId
   name: {
@@ -17,33 +12,10 @@ export interface IProduct extends Document {
   }
   category: Types.ObjectId
   images: string[]
+  price: number
   createdAt: Date
   updatedAt: Date
 }
-
-const CertificationSchema = new Schema<ICertification>(
-  {
-    type: {
-      type: String,
-      required: [true, "Certification type is required"],
-      trim: true,
-      maxlength: [100, "Certification type cannot exceed 100 characters"],
-      enum: {
-        values: ["HALAL", "ISO", "EU Organic", "FDA", "HACCP", "BRC", "Other"],
-        message: "Invalid certification type",
-      },
-    },
-    image: {
-      type: String,
-      required: [true, "Certification image is required"],
-      validate: {
-        validator: (v: string) => /^https?:\/\/.+\.(jpg|jpeg|png|webp|gif)$/i.test(v),
-        message: "Certification image must be a valid URL",
-      },
-    },
-  },
-  { _id: false },
-)
 
 const ProductSchema = new Schema<IProduct>(
   {
@@ -91,6 +63,11 @@ const ProductSchema = new Schema<IProduct>(
         },
       },
     ],
+    price: {
+      type: Number,
+      required: [true, "Price is required"],
+      min: [0, "Price must be greater than 0"],
+    },
   },
   {
     timestamps: true,
@@ -100,8 +77,7 @@ const ProductSchema = new Schema<IProduct>(
 )
 
 // Indexes for performance and search
-ProductSchema.index({ "name.en": "text", "name.ar": "text", "description.en": "text", "description.ar": "text" })
-ProductSchema.index({ category: 1, isFeatured: -1 })
+ProductSchema.index({ "name.en": "text", "name.ar": "text", "description.en": "text", "description.ar": "text" }) 
 ProductSchema.index({ createdAt: -1 })
 
 // Validation for images array

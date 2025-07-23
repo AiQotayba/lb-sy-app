@@ -1,6 +1,6 @@
-import type { Request, Response, NextFunction } from "express"
+import type { NextFunction, Request, Response } from "express"
 import type { ZodSchema } from "zod"
-import { ApiResponseUtil } from "@/utils/apiResponse"
+import { ValidationError } from "./error.middleware"
 
 export const validateRequest = (schema: {
   body?: ZodSchema
@@ -17,8 +17,7 @@ export const validateRequest = (schema: {
             field: err.path.join("."),
             message: err.message,
           }))
-          ApiResponseUtil.error(res, "VALIDATION_ERROR", "Request body validation failed", 400, errors)
-          return
+          return next(new ValidationError("Request body validation failed", errors))
         }
         req.body = bodyResult.data
       }
@@ -31,8 +30,7 @@ export const validateRequest = (schema: {
             field: err.path.join("."),
             message: err.message,
           }))
-          ApiResponseUtil.error(res, "VALIDATION_ERROR", "Query parameters validation failed", 400, errors)
-          return
+          return next(new ValidationError("Query parameters validation failed", errors))
         }
         req.query = queryResult.data
       }
@@ -45,15 +43,14 @@ export const validateRequest = (schema: {
             field: err.path.join("."),
             message: err.message,
           }))
-          ApiResponseUtil.error(res, "VALIDATION_ERROR", "Route parameters validation failed", 400, errors)
-          return
+          return next(new ValidationError("Route parameters validation failed", errors))
         }
         req.params = paramsResult.data
       }
 
       next()
     } catch (error) {
-      ApiResponseUtil.error(res, "VALIDATION_ERROR", "Validation failed", 400)
+      return next(new ValidationError("Validation failed"))
     }
   }
 }

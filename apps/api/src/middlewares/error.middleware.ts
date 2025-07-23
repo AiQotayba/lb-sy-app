@@ -1,6 +1,6 @@
-import type { Request, Response, NextFunction } from "express"
-import { logger } from "@/utils/logger"
 import { ApiResponseUtil } from "@/utils/apiResponse"
+import { logger } from "@/utils/logger"
+import type { NextFunction, Request, Response } from "express"
 
 export interface AppError extends Error {
   statusCode?: number
@@ -24,9 +24,11 @@ export class CustomError extends Error implements AppError {
 }
 
 export class ValidationError extends CustomError {
+  details?: any
   constructor(message: string, details?: any) {
     super(message, 400, "VALIDATION_ERROR")
     this.name = "ValidationError"
+    this.details = details
   }
 }
 
@@ -65,15 +67,11 @@ export const errorHandler = (error: AppError, req: Request, res: Response, next:
   let message = error.message || "Internal server error"
   let details: any = null
 
-  // Handle Mongoose validation errors
   if (error.name === "ValidationError") {
     statusCode = 400
     code = "VALIDATION_ERROR"
-    message = "Validation failed"
-    details = Object.values((error as any).errors).map((err: any) => ({
-      field: err.path,
-      message: err.message,
-    }))
+    message = error.message || "Validation failed"
+    details = (error as any).details || null
   }
 
   // Handle Mongoose duplicate key errors

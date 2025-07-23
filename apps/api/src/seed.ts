@@ -1,10 +1,10 @@
+import bcrypt from 'bcrypt';
 import express from 'express';
 import mongoose from 'mongoose';
-import bcrypt from 'bcrypt';
-import { User } from './models/User.model';
 import { Category } from './models/Category.model';
-import { Product } from './models/Product.model';
 import { Contact } from './models/Contact.model';
+import { Product } from './models/Product.model';
+import { User } from './models/User.model';
 const router: express.Router = express.Router();
 
 // وظيفة إنشاء البيانات التجريبية

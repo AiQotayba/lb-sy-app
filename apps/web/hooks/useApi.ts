@@ -1,7 +1,9 @@
 "use client"
+import { RootState } from '@/store';
+import { useSelector } from 'react-redux';
 import { toast } from "sonner";
 // import { useAuths } from "../lib/auth";
-// import { useAppSelector } from "@/lib/redux/hooks";
+
 type ApiResponse<T = any> = {
     success: boolean;
     data?: any | T;
@@ -18,7 +20,7 @@ type ApiOptions = {
 }
 
 export default function useApi() {
-    const authToken: any = null // useAppSelector((state) => state.auth.access_token); // الحصول على التوكن من الـ Redux store
+    const authToken: any = useSelector((state: RootState) => state.auth.token); // الحصول على التوكن من الـ Redux store
 
     return {
         get: <T>(endpoint: string, options?: ApiOptions) => Api.get<T>(endpoint, authToken, options),
@@ -44,7 +46,11 @@ export class Api {
     private static async handleResponse(response: Response, onlyResponse?: boolean): Promise<ApiResponse> {
         if (!response.ok) {
             const data = await response.json();
-            toast.error(data.message);
+            // Handle case where message might be an object with code and message properties
+            const errorMessage = typeof data.message === 'string' 
+                ? data.message 
+                : data.message?.message || data.error || 'An error occurred';
+            toast.error(errorMessage);
             // if (response.status === 401) useAuths().logout();
             return data;
         }

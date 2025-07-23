@@ -1,13 +1,13 @@
 "use client"
 
-import { useState, useEffect, useCallback, useRef } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Search, FolderOpen, ArrowRight, Loader2, XCircle } from "lucide-react"
-import Link from "next/link"
-import { apiGetCategories } from "@/lib/mock-api-data"
-import { Skeleton } from "@/components/ui/skeleton" // Import Skeleton
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton"; // Import Skeleton
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { ArrowRight, FolderOpen, Loader2, Search } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 
 function CategoryCardSkeleton() {
   return (
@@ -24,48 +24,56 @@ function CategoryCardSkeleton() {
   )
 }
 
+interface Category {
+  id: string
+  name: string
+  slug: string
+  image?: string
+  productCount: number
+  createdAt: string
+  updatedAt: string
+}
+
+interface CategoriesResponse {
+  data: Category[]
+  meta: {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+  }
+  message: string
+  success: boolean
+}
+
 export default function CategoriesPage() {
-  const [categories, setCategories] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
-  const [page, setPage] = useState(1)
-  const [hasMore, setHasMore] = useState(true)
   const itemsPerPage = 9
+
+  const { data, isLoading, error, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
+    queryKey: ['categories', searchTerm],
+    queryFn: async ({ pageParam = 1 }) => {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_BASE_API}/public/categories?page=${pageParam}&limit=${itemsPerPage}&lang=en${searchTerm ? `&search=${searchTerm}` : ''}`
+      )
+      if (!res.ok) {
+        throw new Error('Failed to fetch categories')
+      }
+      const response = await res.json()
+      return response as CategoriesResponse
+    },
+    getNextPageParam: (lastPage) => {
+      if (!lastPage?.meta) return undefined
+      if (lastPage.meta.page < lastPage.meta.totalPages) {
+        return lastPage.meta.page + 1
+      }
+      return undefined
+    },
+    initialPageParam: 1,
+  })
 
   const observerRef = useRef<HTMLDivElement | null>(null)
   const intersectionObserver = useRef<IntersectionObserver | null>(null)
-
-  const fetchCategories = useCallback(
-    async (reset = false) => {
-      if (reset) {
-        setLoading(true)
-        setCategories([])
-        setPage(1)
-        setHasMore(true)
-      } else {
-        setLoadingMore(true)
-      }
-      setError(null)
-
-      const response = await apiGetCategories(reset ? 1 : page, itemsPerPage, searchTerm)
-      if (response.data) {
-        setCategories((prevCategories) => (reset ? response.data : [...prevCategories, ...response.data]))
-        setHasMore(response.data.length === itemsPerPage)
-        setPage((prevPage) => prevPage + 1)
-      } else {
-        setError(response.error)
-      }
-      setLoading(false)
-      setLoadingMore(false)
-    },
-    [page, itemsPerPage, searchTerm],
-  )
-
-  useEffect(() => {
-    fetchCategories(true) // Initial fetch or refetch on search change
-  }, [searchTerm]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (intersectionObserver.current) {
@@ -74,8 +82,8 @@ export default function CategoriesPage() {
 
     intersectionObserver.current = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && hasMore && !loading && !loadingMore) {
-          fetchCategories()
+        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
+          fetchNextPage()
         }
       },
       { threshold: 0.1 },
@@ -90,22 +98,12 @@ export default function CategoriesPage() {
         intersectionObserver.current.disconnect()
       }
     }
-  }, [hasMore, loading, loadingMore, fetchCategories])
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage])
 
-  if (error) {
-    return (
-      <div className="min-h-[calc(100vh-100px)] flex flex-col items-center justify-center text-red-600">
-        <XCircle className="h-12 w-12 mb-4" />
-        <h1 className="text-2xl font-bold">{error}</h1>
-        <Button className="mt-4" onClick={() => fetchCategories(true)}>
-          Try Again
-        </Button>
-      </div>
-    )
-  }
+  const categories = data?.pages.flatMap(page => page.data) ?? []
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto px-4 py-8 max-w-7xl">
       <div className="mb-8">
         <h1 className="text-4xl font-bold text-gray-900 mb-4">Product Categories</h1>
         <p className="text-gray-600 text-lg">Browse our diverse range of product categories</p>
@@ -134,39 +132,39 @@ export default function CategoriesPage() {
 
       {/* Categories Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {loading && categories.length === 0
+        {isLoading
           ? Array.from({ length: itemsPerPage }).map((_, i) => <CategoryCardSkeleton key={i} />)
           : categories.map((category) => (
-              <Card key={category.id} className="overflow-hidden hover:shadow-lg transition-shadow group">
-                <div className="aspect-video overflow-hidden">
-                  <img
-                    src={category.image || "/placeholder.svg"}
-                    alt={category.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    loading="lazy" // Lazy loading added
-                  />
-                </div>
-                <CardHeader>
-                  <CardTitle className="text-xl group-hover:text-blue-600 transition-colors">{category.name}</CardTitle>
-                  <CardDescription className="flex items-center gap-2">
-                    <FolderOpen className="h-4 w-4 text-muted-foreground" />
-                    {category.productCount} Products
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Button className="w-full group" asChild>
-                    <Link href={`/(client)/categories/${category.slug}`}>
-                      View Products
-                      <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                    </Link>
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
+            <Card key={category.id} className="overflow-hidden hover:shadow-lg transition-shadow group">
+              <div className="aspect-video overflow-hidden">
+                <img
+                  src={category.image || "/placeholder.svg"}
+                  alt={category.name}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  loading="lazy"
+                />
+              </div>
+              <CardHeader>
+                <CardTitle className="text-xl group-hover:text-blue-600 transition-colors">{category.name}</CardTitle>
+                <CardDescription className="flex items-center gap-2">
+                  <FolderOpen className="h-4 w-4 text-muted-foreground" />
+                  {category.productCount} Products
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button className="w-full group" asChild>
+                  <Link href={`/categories/${category.slug}`}>
+                    View Products
+                    <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                  </Link>
+                </Button>
+              </CardContent>
+            </Card>
+          ))}
       </div>
 
       {/* No Results */}
-      {!loading && categories.length === 0 && (
+      {!isLoading && categories.length === 0 && (
         <div className="text-center py-12">
           <FolderOpen className="h-16 w-16 text-gray-400 mx-auto mb-4" />
           <h3 className="text-xl font-semibold text-gray-900 mb-2">No categories found</h3>
@@ -176,9 +174,9 @@ export default function CategoriesPage() {
       )}
 
       {/* Infinite Scroll Sentinel / Loading More */}
-      {hasMore && (
+      {hasNextPage && (
         <div ref={observerRef} className="text-center mt-12">
-          {loadingMore && <Loader2 className="h-8 w-8 animate-spin mx-auto" />}
+          {isFetchingNextPage && <Loader2 className="h-8 w-8 animate-spin mx-auto" />}
         </div>
       )}
     </div>

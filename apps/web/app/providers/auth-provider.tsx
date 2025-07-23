@@ -1,70 +1,166 @@
 "use client"
 
-import type React from "react"
-
-import { createContext, useContext, useEffect, useState } from "react"
+import { useAppDispatch } from "@/hooks/useAppDispatch"
+import type { RootState } from "@/store"
+import { logout, selectCurrentToken, selectCurrentUser, selectIsLoading, setCredentials, setLoading } from "@/store/slices/authSlice"
 import { useRouter } from "next/navigation"
-
-interface User {
-  id: string
-  username: string
-  role: "admin" | "editor"
-}
+import type React from "react"
+import { createContext, useContext, useEffect } from "react"
+import { useSelector } from "react-redux"
+import { toast } from "sonner"
 
 interface AuthContextType {
-  user: User | null
+  user: ReturnType<typeof selectCurrentUser>
+  token: ReturnType<typeof selectCurrentToken>
   login: (username: string, password: string) => Promise<void>
   logout: () => void
-  isLoading: boolean
+  isLoading: ReturnType<typeof selectIsLoading>
+  refreshToken: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
+  const dispatch = useAppDispatch()
+  const user = useSelector((state: RootState) => selectCurrentUser(state))
+  const token = useSelector((state: RootState) => selectCurrentToken(state))
+  const isLoading = useSelector((state: RootState) => selectIsLoading(state))
   const router = useRouter()
 
-  useEffect(() => {
-    // Check for existing token on mount
-    const token = localStorage.getItem("token")
-    if (token) {
-      // In a real app, verify token with backend
-      // For demo, we'll simulate a user
-      setUser({
-        id: "1",
-        username: "admin",
-        role: "admin",
+  const getStoredToken = () => {
+    if (typeof window === "undefined") return null
+    return localStorage.getItem("token")
+  }
+
+  const getStoredUser = () => {
+    if (typeof window === "undefined") return null
+    const storedUser = localStorage.getItem("user")
+    return storedUser ? JSON.parse(storedUser) : null
+  }
+
+  const validateToken = async (token: string) => {
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_API}/admin/auth/profile`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       })
+      return res.ok
+    } catch {
+      return false
     }
-    setIsLoading(false)
-  }, [])
+  }
+
+  const refreshToken = async () => {
+    try {
+      const storedToken = getStoredToken()
+      if (!storedToken) return
+
+      const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_API}/admin/auth/refresh`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${storedToken}`,
+        },
+      })
+
+      if (!res.ok) throw new Error("Failed to refresh token")
+
+      const { data } = await res.json()
+      localStorage.setItem("token", data.tokens.accessToken)
+      dispatch(setCredentials({ user: getStoredUser()!, token: data.tokens.accessToken }))
+      return data.tokens.accessToken
+    } catch (error) {
+      console.error("Token refresh failed:", error)
+      handleLogout()
+    }
+  }
+
+  const handleLogout = () => {
+    try {
+      // Call logout endpoint
+      const storedToken = getStoredToken()
+      if (storedToken) {
+        fetch(`${process.env.NEXT_PUBLIC_BASE_API}/admin/auth/logout`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${storedToken}`,
+          },
+        }).catch(console.error)
+      }
+    } catch (error) {
+      console.error("Logout failed:", error)
+    } finally {
+      // Clear local storage and state
+      localStorage.removeItem("token")
+      localStorage.removeItem("user")
+      dispatch(logout())
+      router.push("/login")
+    }
+  }
+
+  useEffect(() => {
+    const initializeAuth = async () => {
+      try {
+        const storedToken = getStoredToken()
+        const storedUser = getStoredUser()
+
+        if (storedToken && storedUser) {
+          const isValid = await validateToken(storedToken)
+          if (isValid) {
+            dispatch(setCredentials({ user: storedUser, token: storedToken }))
+          } else {
+            // Try to refresh the token
+            const newToken = await refreshToken()
+            if (newToken) {
+              dispatch(setCredentials({ user: storedUser, token: newToken }))
+            } else {
+              handleLogout()
+            }
+          }
+        }
+      } catch (error) {
+        console.error("Auth initialization failed:", error)
+        handleLogout()
+      } finally {
+        dispatch(setLoading(false))
+      }
+    }
+
+    initializeAuth()
+  }, [dispatch])
 
   const login = async (username: string, password: string) => {
-    // Simulate API call
-    if (username === "admin" && password === "password") {
-      const mockUser = {
-        id: "1",
-        username: "admin",
-        role: "admin" as const,
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_API}/admin/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ username, password }),
+      })
+
+      if (!res.ok) {
+        const error = await res.json()
+        throw new Error(error.message || "Login failed")
       }
 
-      setUser(mockUser)
-      localStorage.setItem("token", "mock-jwt-token")
-      localStorage.setItem("user", JSON.stringify(mockUser))
-    } else {
-      throw new Error("Invalid credentials")
+      const { data } = await res.json()
+      localStorage.setItem("token", data.tokens.accessToken)
+      localStorage.setItem("user", JSON.stringify(data.user))
+      const body = { user: data.user, token: data.tokens.accessToken }
+      dispatch(setCredentials(body))
+      toast.success("Login successful")
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Login failed")
+      throw error
     }
   }
 
-  const logout = () => {
-    setUser(null)
-    localStorage.removeItem("token")
-    localStorage.removeItem("user")
-    router.push("/login")
-  }
-
-  return <AuthContext.Provider value={{ user, login, logout, isLoading }}>{children}</AuthContext.Provider>
+  return (
+    <AuthContext.Provider value={{ user, token, login, logout: handleLogout, isLoading, refreshToken }}>
+      {children}
+    </AuthContext.Provider>
+  )
 }
 
 export function useAuth() {

@@ -1,13 +1,12 @@
-import type { Request, Response } from "express"
-import { Product } from "@/models/Product.model"
+import { asyncHandler, NotFoundError, ValidationError } from "@/middlewares/error.middleware"
 import { Category } from "@/models/Category.model"
+import { Product } from "@/models/Product.model"
+import type { CreateProductRequest, LocalizedString, UpdateProductRequest } from "@/types/dto/request/product.dto"
+import type { ProductQuery } from "@/types/dto/response/api.dto"
 import { ApiResponseUtil } from "@/utils/apiResponse"
 import { PaginationUtil } from "@/utils/pagination"
 import { SecurityUtil } from "@/utils/security"
-import { asyncHandler } from "@/middlewares/error.middleware"
-import { NotFoundError, ValidationError } from "@/middlewares/error.middleware"
-import type { CreateProductRequest, LocalizedString, UpdateProductRequest } from "@/types/dto/request/product.dto"
-import type { ProductQuery } from "@/types/dto/response/api.dto"
+import type { Request, Response } from "express"
 
 
 export class ProductController {
@@ -46,6 +45,7 @@ export class ProductController {
       description: product.description[lang],
       category: product.category,
       images: product.images,
+      price: product.price,
       createdAt: product.createdAt,
       updatedAt: product.updatedAt,
     }))
@@ -63,7 +63,10 @@ export class ProductController {
       throw new ValidationError("Invalid product ID format")
     }
 
-    const product = await Product.findById(id).populate("category", `name.${lang} slug.${lang} image`).lean()
+    const product = await Product.findById(id)
+      .populate("category", `name slug image description `)
+      .lean()
+    console.log("Retrieved product:", product);
 
     if (!product) {
       throw new NotFoundError("Product")
@@ -76,6 +79,7 @@ export class ProductController {
       description: product.description[lang],
       category: product.category,
       images: product.images,
+      price: product.price,
       createdAt: product.createdAt,
       updatedAt: product.updatedAt,
     }
@@ -85,10 +89,11 @@ export class ProductController {
 
   // Admin: Create new product
   static createProduct = asyncHandler(async (req: Request<{}, {}, CreateProductRequest>, res: Response) => {
-    const productData = req.body
+    const productData: any = req.body
 
     // Verify category exists
     const category = await Category.findById(productData.category)
+
     if (!category) {
       throw new ValidationError("Category not found")
     }

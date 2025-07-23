@@ -1,16 +1,29 @@
 "use client"
 
-import { useState, useEffect, useCallback, useRef } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Search, Filter, Star, Package, ArrowRight, Loader2, XCircle } from "lucide-react"
-import Link from "next/link"
-import { apiGetProducts, apiGetCategories } from "@/lib/mock-api-data"
-import { Skeleton } from "@/components/ui/skeleton" // Import Skeleton
+import { Filter, Loader2, Package, Search, Star } from "lucide-react"
+import { useCallback, useEffect, useRef, useState } from "react"
+
 import ProductCard from "@/components/product/card"
+import { Skeleton } from "@/components/ui/skeleton"
+
+interface Category {
+  id: string
+  name: string
+}
+
+interface Product {
+  id: string
+  name: string
+  description: string
+  price: number
+  image: string
+  category: Category
+  featured: boolean
+}
 
 function ProductCardSkeleton() {
   return (
@@ -33,8 +46,8 @@ function ProductCardSkeleton() {
 }
 
 export default function ProductsPage() {
-  const [products, setProducts] = useState<any[]>([])
-  const [categories, setCategories] = useState<any[]>([])
+  const [products, setProducts] = useState<Product[]>([])
+  const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -48,57 +61,95 @@ export default function ProductsPage() {
 
   const observerRef = useRef<HTMLDivElement | null>(null)
   const intersectionObserver = useRef<IntersectionObserver | null>(null)
+  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
   const fetchProducts = useCallback(
     async (reset = false) => {
-      if (reset) {
-        setLoading(true)
-        setProducts([])
-        setPage(1)
-        setHasMore(true)
-      } else {
-        setLoadingMore(true)
-      }
-      setError(null)
+      try {
+        if (reset) {
+          setLoading(true)
+          setProducts([])
+          setPage(1)
+          setHasMore(true)
+        } else {
+          setLoadingMore(true)
+        }
+        setError(null)
 
-      const response = await apiGetProducts(
-        reset ? 1 : page,
-        itemsPerPage,
-        searchTerm,
-        selectedCategory,
-        sortBy,
-        showFeaturedOnly,
-      )
+        const queryParams = new URLSearchParams({
+          page: page.toString(),
+          limit: itemsPerPage.toString(),
+          lang: 'en',
+          ...(searchTerm && { search: searchTerm }),
+          ...(selectedCategory !== 'all' && { category: selectedCategory }),
+          ...(showFeaturedOnly && { featured: 'true' }),
+          ...(sortBy && { sort: sortBy })
+        })
 
-      if (response.data) {
-        setProducts((prevProducts: any) => (reset ? response.data : [...prevProducts, ...response.data]))
-        setHasMore(response.data.length === itemsPerPage)
+        const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_API}/public/products?${queryParams}`)
+        if (!res.ok) {
+          throw new Error('Failed to fetch products')
+        }
+
+        const { data } = await res.json()
+        if (!data) {
+          throw new Error('No data received')
+        }
+
+        setProducts((prevProducts) => (reset ? data : [...prevProducts, ...data]))
+        setHasMore(data.length === itemsPerPage)
         setPage((prevPage) => prevPage + 1)
-      } else {
-        setError(response.error)
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'An error occurred while fetching products')
+      } finally {
+        setLoading(false)
+        setLoadingMore(false)
       }
-      setLoading(false)
-      setLoadingMore(false)
     },
     [page, itemsPerPage, searchTerm, selectedCategory, sortBy, showFeaturedOnly],
   )
 
   const fetchCategories = useCallback(async () => {
-    const response = await apiGetCategories(1, 100) // Fetch all categories for filter
-    if (response.data) {
-      setCategories(response.data)
-    } else {
-      console.error("Failed to fetch categories:", response.error)
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_API}/public/categories`)
+      if (!res.ok) {
+        throw new Error('Failed to fetch categories')
+      }
+
+      const { data } = await res.json()
+      if (!data) {
+        throw new Error('No categories data received')
+      }
+
+      setCategories(data)
+    } catch (err) {
+      console.error('Failed to fetch categories:', err)
+      setError(err instanceof Error ? err.message : 'Failed to load categories')
     }
+  }, [])
+
+  // Debounced search handler
+  const handleSearch = useCallback((value: string) => {
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current)
+    }
+    searchTimeoutRef.current = setTimeout(() => {
+      setSearchTerm(value)
+    }, 300)
   }, [])
 
   useEffect(() => {
     fetchCategories()
-  }, [fetchCategories])
+    return () => {
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current)
+      }
+    }
+  }, [])
 
   useEffect(() => {
-    fetchProducts(true) // Initial fetch or refetch on filter/sort change
-  }, [searchTerm, selectedCategory, sortBy, showFeaturedOnly]) // eslint-disable-line react-hooks/exhaustive-deps
+    fetchProducts(true)
+  }, [searchTerm, selectedCategory, sortBy, showFeaturedOnly])
 
   useEffect(() => {
     if (intersectionObserver.current) {
@@ -124,21 +175,9 @@ export default function ProductsPage() {
       }
     }
   }, [hasMore, loading, loadingMore, fetchProducts])
-
-  if (error) {
-    return (
-      <div className="min-h-[calc(100vh-100px)] flex flex-col items-center justify-center text-red-600">
-        <XCircle className="h-12 w-12 mb-4" />
-        <h1 className="text-2xl font-bold">{error}</h1>
-        <Button className="mt-4" onClick={() => fetchProducts(true)}>
-          Try Again
-        </Button>
-      </div>
-    )
-  }
-
+  console.log(products)
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto px-4 py-8 min-h-[calc(100vh-100px)] max-w-7xl">
       <div className="mb-8">
         <h1 className="text-4xl font-bold text-gray-900 mb-4">Our Products</h1>
         <p className="text-gray-600 text-lg">Discover our premium collection of organic foods and specialties</p>
@@ -159,8 +198,7 @@ export default function ProductsPage() {
               <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
               <Input
                 placeholder="Search products..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => handleSearch(e.target.value)}
                 className="pl-10"
               />
             </div>

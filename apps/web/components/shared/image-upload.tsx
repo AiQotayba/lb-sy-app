@@ -2,9 +2,11 @@
 
 import type React from "react"
 
-import { useCallback } from "react"
 import { Button } from "@/components/ui/button"
-import { Upload, XCircle } from "lucide-react"
+import useApi from "@/hooks/useApi"
+import { Loader2, Upload, XCircle } from "lucide-react"
+import { useCallback, useState } from "react"
+import { toast } from "sonner"
 
 interface ImageUploadProps {
   images: string[]
@@ -13,6 +15,7 @@ interface ImageUploadProps {
   maxImages?: number
   maxSizeMB?: number
   aspectRatio?: "square" | "video"
+  multiple?: boolean
 }
 
 export function ImageUpload({
@@ -22,27 +25,51 @@ export function ImageUpload({
   maxImages = 5,
   maxSizeMB = 3,
   aspectRatio = "square",
+  multiple = false,
 }: ImageUploadProps) {
+  const [isUploading, setIsUploading] = useState(false)
+  const api = useApi()
+
+  const uploadImage = async (file: File): Promise<string> => {
+    const formData = new FormData()
+    formData.append("image", file)
+    const url = process.env.NEXT_PUBLIC_BASE_API
+    const response = await fetch(`${url}/admin/upload/image`, {
+      method: "POST",
+      body: formData,
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+    })
+
+    const result = await response.json()
+    return result.data.url
+  }
+
   const handleFileChange = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
+    async (event: React.ChangeEvent<HTMLInputElement>) => {
       if (event.target.files && event.target.files.length > 0) {
         const file = event.target.files[0]
 
         if (file.size > maxSizeMB * 1024 * 1024) {
-          alert(`File size exceeds ${maxSizeMB}MB limit.`)
+          toast.error(`File size exceeds ${maxSizeMB}MB limit.`)
           return
         }
 
-        const reader = new FileReader()
-        reader.onloadend = () => {
-          // In a real application, you would upload this file to a storage service (e.g., Vercel Blob, Cloudinary)
-          // and receive a public URL. For this mock, we'll use the Data URL directly.
-          onImageAdd(reader.result as string)
+        setIsUploading(true)
+        try {
+          const imageUrl = await uploadImage(file)
+          onImageAdd(imageUrl)
+          toast.success("Image uploaded successfully")
+        } catch (error) {
+          console.error("Upload error:", error)
+          toast.error(error instanceof Error ? error.message : "Failed to upload image")
+        } finally {
+          setIsUploading(false)
         }
-        reader.readAsDataURL(file)
       }
     },
-    [onImageAdd, maxSizeMB],
+    [onImageAdd, maxSizeMB, toast],
   )
 
   const imageContainerClasses = aspectRatio === "square" ? "aspect-square" : "aspect-video"
@@ -56,7 +83,7 @@ export function ImageUpload({
               src={img || "/placeholder.svg"}
               alt={`Uploaded Image ${index + 1}`}
               className="w-full h-full object-cover"
-              loading="lazy" // Added lazy loading
+              loading="lazy"
             />
             <Button
               type="button"
@@ -72,17 +99,31 @@ export function ImageUpload({
         {images.length < maxImages && (
           <label
             htmlFor="image-upload"
-            className={`flex flex-col items-center justify-center rounded-md border-2 border-dashed cursor-pointer hover:bg-gray-50 transition-colors ${imageContainerClasses}`}
+            className={`flex flex-col items-center justify-center rounded-md border-2 border-dashed cursor-pointer hover:bg-gray-50 transition-colors ${imageContainerClasses} ${isUploading ? "opacity-50 cursor-not-allowed" : ""
+              }`}
           >
-            <Upload className="h-8 w-8 text-muted-foreground" />
-            <span className="text-sm text-muted-foreground mt-2">Add Image</span>
-            <input id="image-upload" type="file" className="sr-only" onChange={handleFileChange} accept="image/*" />
+            {isUploading ? (
+              <Loader2 className="h-8 w-8 text-muted-foreground animate-spin" />
+            ) : (
+              <Upload className="h-8 w-8 text-muted-foreground" />
+            )}
+            <span className="text-sm text-muted-foreground mt-2">
+              {isUploading ? "Uploading..." : "Add Image"}
+            </span>
+            <input
+              id="image-upload"
+              type="file"
+              className="sr-only"
+              multiple={multiple}
+              onChange={handleFileChange}
+              accept="image/*"
+              disabled={isUploading}
+            />
           </label>
         )}
       </div>
       <p className="text-sm text-muted-foreground">
-        Upload up to {maxImages} images (Max {maxSizeMB}MB each). For production, consider using `next/image` and a
-        dedicated image optimization service.
+        قم بتحميل ما يصل إلى {maxImages} صور (بحد أقصى {maxSizeMB} ميغابايت لكل منهما). سيتم تحسين الصور وتخزينها تلقائيًا على الخادم.
       </p>
     </div>
   )

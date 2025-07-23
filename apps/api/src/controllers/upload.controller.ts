@@ -1,11 +1,10 @@
-import type { Request, Response } from "express"
+import { asyncHandler, ValidationError } from "@/middlewares/error.middleware"
 import { ApiResponseUtil } from "@/utils/apiResponse"
-import { asyncHandler } from "@/middlewares/error.middleware"
-import { ValidationError } from "@/middlewares/error.middleware"
-import sharp from "sharp"
-import path from "path"
-import fs from "fs/promises"
 import { SecurityUtil } from "@/utils/security"
+import type { Request, Response } from "express"
+import fs from "fs/promises"
+import path from "path"
+import sharp from "sharp"
 
 export class UploadController {
   // Admin: Upload single image
@@ -44,21 +43,28 @@ export class UploadController {
       const baseUrl = process.env.BASE_URL || `${req.protocol}://${req.get("host")}`
       const imageUrl = `${baseUrl}/uploads/images/${filename}`
 
+      // Get image metadata
+      const metadata = await sharp(processedImage).metadata()
+
       ApiResponseUtil.success(
         res,
         {
           url: imageUrl,
           filename,
           size: processedImage.length,
+          originalName: req.file.originalname,
+          mimeType: req.file.mimetype,
           dimensions: {
-            width: 1200,
-            height: 800,
+            width: metadata.width,
+            height: metadata.height,
           },
+          uploadedAt: new Date().toISOString(),
         },
         "Image uploaded successfully",
         201,
       )
     } catch (error) {
+      console.error("Image processing error:", error)
       throw new ValidationError("Failed to process image")
     }
   })
@@ -93,6 +99,7 @@ export class UploadController {
         const filename = `${timestamp}-${randomString}.jpg`
         const uploadDir = path.join(process.cwd(), "uploads", "images")
         const filepath = path.join(uploadDir, filename)
+        console.log(filepath)
 
         // Ensure upload directory exists
         await fs.mkdir(uploadDir, { recursive: true })
@@ -104,11 +111,20 @@ export class UploadController {
         const baseUrl = process.env.BASE_URL || `${req.protocol}://${req.get("host")}`
         const imageUrl = `${baseUrl}/uploads/images/${filename}`
 
+        // Get image metadata
+        const metadata = await sharp(processedImage).metadata()
+
         return {
           url: imageUrl,
           filename,
           size: processedImage.length,
           originalName: file.originalname,
+          mimeType: file.mimetype,
+          dimensions: {
+            width: metadata.width,
+            height: metadata.height,
+          },
+          uploadedAt: new Date().toISOString(),
         }
       })
 
@@ -119,11 +135,13 @@ export class UploadController {
         {
           images: uploadedImages,
           count: uploadedImages.length,
+          totalSize: uploadedImages.reduce((sum, img) => sum + img.size, 0),
         },
         "Images uploaded successfully",
         201,
       )
     } catch (error) {
+      console.error("Multiple image processing error:", error)
       throw new ValidationError("Failed to process one or more images")
     }
   })
@@ -199,7 +217,7 @@ export class UploadController {
       if (error.code === "ENOENT") {
         throw new ValidationError("Image file not found")
       }
-      throw new ValidationError("Failed to get image info")
+      throw new ValidationError("Failed to retrieve image info")
     }
   })
 }

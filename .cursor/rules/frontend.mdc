@@ -1,0 +1,182 @@
+---
+description: dev
+globs: 
+alwaysApply: false
+---
+Great job Qutaiba 👏
+Your project description is excellent and well-organized. It perfectly suits the development of a professional dashboard and product marketplace. Here's a professional and structured version of the **Project Rules & Standards** in English:
+
+---
+
+## 📜 **Professional Dashboard - Project Rules**
+
+### 🧱 **1. Code Structure**
+
+* 🔹 **Do not** mix server-side logic with UI components.
+* 🔹 Each unit/module should be placed in its own folder following \[Atomic Design] principles (atom → molecule → organism).
+* 🔹 File paths must be **clear and expressive** (e.g., `components/ui/Button.tsx`, `lib/api/product.ts`).
+
+---
+
+### 🧠 **2. Coding Standards**
+
+* ✅ Always define `interface` or `type` for every object, especially when dealing with APIs.
+* ✅ Use **camelCase** for variables/functions and **PascalCase** for components.
+* ✅ Use `React.FC` only when props typing is necessary.
+
+---
+
+### 🧪 **3. Code Quality & Comments**
+
+* 🔹 Use `// TODO:`, `// NOTE:`, `// FIX:` only for temporary notes with developer name.
+
+---
+
+### 📦 **4. State Management**
+
+* 🧠 Use **Redux Toolkit** for handling global states (auth, language).
+* 🔍 Use `react-query` for all data fetching.
+* ⚠️ Avoid storing **sensitive or large states** in `localStorage` unless encrypted via JWT.
+
+---
+
+### 🛠️ **5. UI Standards**
+
+* ✅ Use only `shadcn/ui` and `tailwindcss` for UI components.
+* ✅ Do not include additional UI libraries (e.g., MUI, Chakra) without approval.
+* ✅ All buttons must use `Button` from shadcn with `aria-label` included.
+
+---
+
+## 🚀 **6. Performance Optimization**
+
+* ✅ Use `next/image` for all images.
+* 🧠 Enable lazy loading for heavy pages.
+* ⚡ Use `React.memo` for expensive components.
+* 📦 Optimize fonts using `next/font`.
+* ✅ Use `dynamic import()` for large non-essential components.
+
+---
+
+## 🛡️ **7. Security Guidelines**
+
+* ⚠️ Validate uploaded files (extension + mime type).
+* 🔒 Encrypt all values stored in localStorage/sessionStorage with JWT.
+* ✅ Ensure user role verification on both client and server sides.
+
+---
+
+## 🔁 **8. Extensibility**
+
+* 🔹 Every new feature must be:
+
+  * **Easily removable**
+  * **Non-conflicting with other modules**
+* 🧱 Use modular architecture
+* 🔄 All new components must:
+
+  * Support RTL
+  * Include unit tests
+  * Be wrapped in context/hook if needed
+
+---
+
+## 📂 **9. Documentation & Naming**
+
+* 📘 Every main folder must contain a `README.md` explaining:
+
+  * Purpose of the folder
+  * Component usage
+  * Basic examples
+* ✅ Use clear English names without vague abbreviations.
+* 🧠 Use `JSDoc` to document functions and large interfaces.
+
+---
+
+## ⛔ **10. Anti-Patterns**
+
+* 🚫 Avoid using `any` unless explicitly justified
+* 🚫 Avoid uncleaned `useEffect`
+* 🚫 Do not fetch data in `useEffect` without `react-query`
+* 🚫 Avoid code duplication
+* 🚫 Remove all `console.log` in production
+
+---
+
+## ⚙️ **Tech Stack**
+
+* Next.js (App Router)
+* React
+* Tailwind CSS
+* Skeleton UI (RTL supported)
+* Framer Motion
+* Sonner (notification)
+* Shadcn UI
+* React Query / SWR
+* React Hook Form
+* Zod for validation
+* Responsive design (mobile-first)
+* RTL & LTR support for all components
+
+---
+
+## 📌 Notes
+
+* Prefer `sonner` over `use-toast` for consistent UX.
+
+---
+
+## 📁 Project File Structure Rules
+
+```yaml
+/app
+  - RTL supported by default
+  - SEO-optimized pages
+  - CSR and SSR supported
+  - Lazy loading enabled
+  - Code splitting enabled
+  - Max file size: 400 lines
+  - *.test.tsx for all components
+  - Automated test coverage ≥ 80%
+  - Content Security Policy (CSP) enabled
+
+  /page.tsx
+    - For SEO pages:
+      - Use SSR
+      - Move hooks/animated content to separate components
+    - For non-SEO pages:
+      - Use CSR/SSR freely
+    - Data fetching:
+      - `react-query` for client-side
+      - `swr` for server-side
+
+  /loading.tsx → Skeleton loading UI
+  /error.tsx → Error fallback UI
+  /layout.tsx → Page layout structure
+  /not-found.tsx → 404 page UI
+```
+
+---
+
+## ➕ Adding UI Components
+
+* Inputs must support:
+
+  * Show/hide password
+  * Phone number input using `react-phone-number-input`
+  * Icons inside input
+  * Optional/required field indicator
+
+---
+
+## 🔍 SEO Guidelines
+
+* Add SEO-specific files:
+
+  * `robots.txt`
+  * `sitemap.xml`
+  * `favicon.ico`
+  * `manifest.json`
+
+---
+

@@ -1,0 +1,75 @@
+---
+description: dev
+globs: 
+alwaysApply: false
+---
+ 
+## ✅ **These rules will be applied to every code review and future development in the project.**
+
+Here are the practices I will follow moving forward when reviewing any part of your project code:
+
+---
+
+## 🧠 **Code Review Strategy**
+
+### 1. **Project Structure**
+
+* Ensure each file is placed in the correct location (`components`, `hooks`, `lib`, etc.).
+* Apply **Atomic Design** consistently (Atom → Molecule → Organism).
+
+### 2. **Code Style**
+
+* Enforce proper casing: `camelCase` for variables/functions and `PascalCase` for components.
+* Avoid using `any` or unnamed variables.
+* Every object must be declared using `interface` or `type`.
+
+### 3. **Components**
+
+* No component should lack `aria-label` where applicable.
+* Components must be split if they exceed **400 lines**.
+* All components must support **RTL** layout.
+
+### 4. **Code Quality**
+
+* No `console.log` statements in production code.
+* Use `// TODO`, `// NOTE`, `// FIX` comments only when necessary and include the developer’s name.
+* All `useEffect` must be cleaned up properly and replaced with `react-query` or `swr` when fetching data.
+
+### 5. **Security**
+
+* Validate user permissions on both the **client** and **server** sides.
+* Validate file type and MIME type on upload.
+* All locally stored values must be **JWT-encrypted** if sensitive.
+
+### 6. **Documentation**
+
+* Every folder must contain a `README.md` that explains:
+
+  * The folder’s purpose.
+  * How to use its contents.
+* Functions and interfaces must be documented using `JSDoc`.
+
+### 7. **Performance**
+
+* All images must be handled via `next/image`.
+* Use `dynamic import()` for heavy/large components.
+* Use `React.memo` for expensive rendering components.
+* Enable **lazy loading** where applicable.
+
+### 8. **UX & Compatibility**
+
+* Input components must support:
+
+  * Show/hide password functionality.
+  * Phone number input formatting.
+  * Icons inside input fields.
+  * Required/optional field indicators.
+
+---
+
+### ✅ **Conclusion**
+
+All future code submissions or reviews from me will be assessed based on these rules. Any violations will be explicitly pointed out with suggested fixes.
+
+
+--- 

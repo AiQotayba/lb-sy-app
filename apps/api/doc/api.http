@@ -4,7 +4,7 @@
 # Version: 1.0.0
 ###
 
-@baseUrl = http://localhost:3000
+@baseUrl = http://localhost:4000
 @adminToken = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4NDJjMWUyODdmMTVkMWY1Nzc2MDE3NSIsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3NDkyMDc4MzgsImV4cCI6MTc0OTI5NDIzOH0.afOhkwj6nT8IZvSUJFiaAGEUcgV3kVQlw_NFVp3mFqE
 @refreshToken = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4NDJjMWUyODdmMTVkMWY1Nzc2MDE3NSIsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3NDkyMDU0NzQsImV4cCI6MTc0OTgxMDI3NH0.MF2mgjHaRD7fnjuWqY-dluWzrWiA0GFkNNNUnr14SUo
 ###
@@ -23,6 +23,16 @@ Content-Type: application/json
 {
   "username": "admin",
   "password": "password"
+}
+# @name adminLogin
+POST {{baseUrl}}/api/admin/auth/signup
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "password",
+  "role":"editor",
+  "email":"admin@mail.com"
 }
 ###
 # @name refreshToken
@@ -109,17 +119,7 @@ Content-Type: application/json
   "images": [
     "https://example.com/honey1.jpg",
     "https://example.com/honey2.jpg"
-  ],
-  "certifications": [
-    {
-      "type": "HALAL",
-      "image": "https://example.com/halal-cert.jpg"
-    },
-    {
-      "type": "EU Organic",
-      "image": "https://example.com/organic-cert.jpg"
-    }
-  ],
+  ], 
   "hsCode": "0409.00.00",
   "isFeatured": true
 }
@@ -146,6 +146,9 @@ GET {{baseUrl}}/api/public/categories?page=1&limit=10&lang=en
 GET {{baseUrl}}/api/public/categories/dried-fruits?page=1&limit=5&lang=ar
 ###
 GET {{baseUrl}}/api/admin/categories?page=1&limit=10&sort=name.en&order=asc
+Authorization: {{adminToken}}
+###
+GET {{baseUrl}}/api/admin/categories/dried-fruits
 Authorization: {{adminToken}}
 ###
 GET {{baseUrl}}/api/admin/categories/stats
@@ -231,6 +234,7 @@ DELETE {{baseUrl}}/api/admin/contacts/CONTACT_ID_HERE
 Authorization: {{adminToken}}
 ###
 # 📁 FILE UPLOAD ENDPOINTS
+# Enhanced response format includes: url, filename, size, originalName, mimeType, dimensions, uploadedAt
 ###
 POST {{baseUrl}}/api/admin/upload/image
 Authorization: {{adminToken}}

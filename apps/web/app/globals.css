@@ -5,35 +5,44 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 240 5.3% 26.1%; /* Dark gray/black for text */
+    --foreground: 240 5.3% 26.1%;
+    /* Dark gray/black for text */
     --card: 0 0% 100%;
     --card-foreground: 240 5.3% 26.1%;
     --popover: 0 0% 100%;
     --popover-foreground: 240 5.3% 26.1%;
-    --primary: 350 78% 50%; /* Vibrant Red */
-    --primary-foreground: 0 0% 98%; /* Off-white for text on red */
+    --primary: 350 78% 50%;
+    /* Vibrant Red */
+    --primary-foreground: 0 0% 98%;
+    /* Off-white for text on red */
     --secondary: 210 40% 96%;
     --secondary-foreground: 240 5.3% 26.1%;
     --muted: 210 40% 96%;
     --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 350 78% 95%; /* Light Red for accents */
+    --accent: 350 78% 95%;
+    /* Light Red for accents */
     --accent-foreground: 240 5.3% 26.1%;
-    --destructive: 0 84.2% 60.2%; /* Standard destructive red */
+    --destructive: 0 84.2% 60.2%;
+    /* Standard destructive red */
     --destructive-foreground: 0 0% 98%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 350 78% 50%; /* Vibrant Red for focus rings */
+    --ring: 350 78% 50%;
+    /* Vibrant Red for focus rings */
     --radius: 0.75rem;
   }
 
   .dark {
-    --background: 240 5.9% 10%; /* Dark blue-gray */
-    --foreground: 210 40% 98%; /* Off-white */
+    --background: 240 5.9% 10%;
+    /* Dark blue-gray */
+    --foreground: 210 40% 98%;
+    /* Off-white */
     --card: 240 5.9% 10%;
     --card-foreground: 210 40% 98%;
     --popover: 240 5.9% 10%;
     --popover-foreground: 210 40% 98%;
-    --primary: 350 78% 60%; /* Slightly brighter red for dark mode */
+    --primary: 350 78% 60%;
+    /* Slightly brighter red for dark mode */
     --primary-foreground: 240 5.9% 10%;
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
@@ -41,7 +50,8 @@
     --muted-foreground: 215 20.2% 65.1%;
     --accent: 217.2 32.6% 17.5%;
     --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%; /* Darker red for destructive */
+    --destructive: 0 62.8% 30.6%;
+    /* Darker red for destructive */
     --destructive-foreground: 210 40% 98%;
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
@@ -53,22 +63,8 @@
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground;
   }
-}
-
-/* RTL Support */
-[dir="rtl"] {
-  text-align: right;
-}
-
-[dir="rtl"] .flex {
-  flex-direction: row-reverse;
-}
-
-[dir="rtl"] .space-x-2 > :not([hidden]) ~ :not([hidden]) {
-  --tw-space-x-reverse: 1;
-  margin-right: calc(0.5rem * var(--tw-space-x-reverse));
-  margin-left: calc(0.5rem * calc(1 - var(--tw-space-x-reverse)));
 }

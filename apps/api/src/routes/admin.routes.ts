@@ -1,17 +1,17 @@
-import { Router } from "express"
+import { handleMulterError, uploadMultiple, uploadSingle } from "@/config/multer"
 import { AuthController } from "@/controllers/auth.controller"
-import { ProductController } from "@/controllers/product.controller"
 import { CategoryController } from "@/controllers/category.controller"
 import { ContactController } from "@/controllers/contact.controller"
-import { UserController } from "@/controllers/user.controller"
+import { ProductController } from "@/controllers/product.controller"
 import { UploadController } from "@/controllers/upload.controller"
+import { UserController } from "@/controllers/user.controller"
 import { authenticateToken, requireAdmin, requireAdminOrEditor } from "@/middlewares/auth.middleware"
-import { validateRequest, paginationSchema, mongoIdSchema } from "@/middlewares/validation.middleware"
-import { LoginRequestSchema, RefreshTokenRequestSchema, SignUpRequestSchema } from "@/types/dto/request/auth.dto"
-import { UpdateProductRequestSchema } from "@/types/dto/request/product.dto"
-import { UpdateCategoryRequestSchema } from "@/types/dto/request/category.dto"
 import { authRateLimit, uploadRateLimit } from "@/middlewares/rateLimiter.middleware"
-import { uploadSingle, uploadMultiple, handleMulterError } from "@/config/multer"
+import { mongoIdSchema, paginationSchema, validateRequest } from "@/middlewares/validation.middleware"
+import { LoginRequestSchema, RefreshTokenRequestSchema, SignUpRequestSchema } from "@/types/dto/request/auth.dto"
+import { UpdateCategoryRequestSchema } from "@/types/dto/request/category.dto"
+import { UpdateProductRequestSchema } from "@/types/dto/request/product.dto"
+import { Router } from "express"
 import { z } from "zod"
 
 const router: Router = Router()
@@ -24,7 +24,9 @@ const router: Router = Router()
  * @access  Public
  * @body    { username, password }
  */
-router.post("/auth/login", authRateLimit, validateRequest({ body: LoginRequestSchema }), AuthController.login)
+router.post("/auth/login",
+  // authRateLimit,
+  validateRequest({ body: LoginRequestSchema }), AuthController.login)
 
 /**
  * @route   POST /api/admin/auth/refresh
@@ -40,7 +42,9 @@ router.post("/auth/login", authRateLimit, validateRequest({ body: LoginRequestSc
  * @access  Public
  * @body    { username, password, email, etc. } // Adjust as needed
  */
-router.post("/auth/signup", authRateLimit, validateRequest({ body: SignUpRequestSchema }), AuthController.signup)
+router.post("/auth/signup", 
+  // authRateLimit, 
+  validateRequest({ body: SignUpRequestSchema }), AuthController.signup)
 
 router.post(
   "/auth/refresh",
@@ -165,10 +169,26 @@ router
  */
 router
   .route("/products/:id")
+  .get(requireAdminOrEditor, validateRequest({ params: mongoIdSchema }), ProductController.getProductById)
   .put(requireAdminOrEditor, validateRequest({ params: mongoIdSchema, body: UpdateProductRequestSchema }), ProductController.updateProduct)
   .delete(requireAdmin, validateRequest({ params: mongoIdSchema }), ProductController.deleteProduct)
 
 // ==================== CATEGORY MANAGEMENT ROUTES ====================
+
+// Slug validation schema for category routes
+const categorySlugSchema = z.object({
+  slug: z.string()
+    .min(1, "Slug is required")
+    .max(100, "Slug cannot exceed 100 characters")
+    .regex(/^[a-z0-9-]+$/, "Slug can only contain lowercase letters, numbers, and hyphens"),
+})
+
+/**
+ * @route   GET /api/admin/categories/stats
+ * @desc    Get category statistics
+ * @access  Private (Admin/Editor)
+ */
+router.get("/categories/stats", requireAdminOrEditor, CategoryController.getCategoryStats)
 
 /**
  * @access  Private (Admin/Editor)
@@ -185,11 +205,16 @@ router
   .post(requireAdminOrEditor, CategoryController.createCategory)
 
 /**
- * @route   GET /api/admin/categories/stats
- * @desc    Get category statistics
+ * @route   GET /api/admin/categories/:slug
+ * @desc    Get category by slug (admin view with both languages)
  * @access  Private (Admin/Editor)
  */
-router.get("/categories/stats", requireAdminOrEditor, CategoryController.getCategoryStats)
+router.get(
+  "/categories/:slug",
+  requireAdminOrEditor,
+  validateRequest({ params: categorySlugSchema }),
+  CategoryController.getAdminCategoryBySlug,
+)
 
 /**
  * @access  Private (Admin/Editor)
@@ -199,11 +224,12 @@ router.get("/categories/stats", requireAdminOrEditor, CategoryController.getCate
  * 
  * @route   DELETE /api/admin/categories/:id
  * @desc    Delete category
- */
-router
-  .route("/categories/:id")
-  .put(requireAdminOrEditor, validateRequest({ params: mongoIdSchema, body: UpdateCategoryRequestSchema }), CategoryController.updateCategory)
-  .delete(requireAdmin, validateRequest({ params: mongoIdSchema }), CategoryController.deleteCategory)
+  */
+  router
+    .route("/categories/:id")
+    .get(requireAdminOrEditor, validateRequest({ params: mongoIdSchema }), CategoryController.getCategoryBySlug)
+    .put(requireAdminOrEditor, validateRequest({ params: mongoIdSchema, body: UpdateCategoryRequestSchema }), CategoryController.updateCategory)
+    .delete(requireAdmin, validateRequest({ params: mongoIdSchema }), CategoryController.deleteCategory)
 
 // ==================== CONTACT MANAGEMENT ROUTES ====================
 

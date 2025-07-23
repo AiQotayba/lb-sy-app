@@ -1,27 +1,27 @@
 "use client"
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { ArrowLeft, Save, Eye, EyeOff } from "lucide-react"
-import Link from "next/link"
-import { useToast } from "@/hooks/use-toast"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
+import useApi from "@/hooks/useApi"
 import { createUserSchema } from "@/lib/schemas"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { ArrowLeft, Eye, EyeOff, Save } from "lucide-react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
+import { useForm } from "react-hook-form"
+import { toast } from "sonner"
 import type { z } from "zod"
-import { apiCreateUser } from "@/lib/mock-api-data"
 
 type CreateUserFormValues = z.infer<typeof createUserSchema>
 
 export default function CreateUserPage() {
   const router = useRouter()
-  const { toast } = useToast()
+  const api = useApi() // Assuming you have a custom hook for API calls
 
   const {
     register,
@@ -47,27 +47,16 @@ export default function CreateUserPage() {
 
   const onSubmit = async (data: CreateUserFormValues) => {
     try {
-      const response = await apiCreateUser(data)
+      const response = await api.post("/admin/users", data)
 
       if (response.data) {
-        toast({
-          title: "User Created!",
-          description: `User "${data.username}" has been added successfully.`,
-        })
+        toast.success(`User Created! User "${data.username}" has been added successfully.`)
         router.push("/dashboard/users")
       } else {
-        toast({
-          title: "Error",
-          description: response.error || "Failed to create user. Please try again.",
-          variant: "destructive",
-        })
+        toast.error(`Error: ${response.message || "Failed to create user. Please try again."}`)
       }
     } catch (error) {
-      toast({
-        title: "Error",
-        description: "An unexpected error occurred. Please try again.",
-        variant: "destructive",
-      })
+      toast.error(`Error: ${error instanceof Error ? error.message : "An unexpected error occurred. Please try again."}`)
     }
   }
 

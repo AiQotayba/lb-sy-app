@@ -11,7 +11,7 @@ import { z } from "zod"
 const router: Router = Router()
 
 // Apply rate limiting to all public routes
-router.use(publicRateLimit)
+// router.use(publicRateLimit)
 
 // Apply language middleware to all routes
 router.use(languageMiddleware)

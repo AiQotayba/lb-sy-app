@@ -25,10 +25,41 @@
 - ✅ تحسين الأداء مع Turborepo
 - ✅ توثيق API كامل
 
-## 🚀 البدء السريع
+## 🆕 المميزات المحسنة
 
-### المتطلبات الأساسية
+### التحقق من صحة الروابط (Slug Validation)
+- **تنسيق صارم**: الروابط يمكن أن تحتوي فقط على أحرف صغيرة وأرقام وشرطات
+- **نمط التحقق**: `/^[a-z0-9-]+$/`
+- **أمثلة**:
+  - ✅ صحيح: `organic-products`, `dried-fruits-123`, `honey-products`
+  - ❌ خطأ: `Organic-Products`, `my category`, `my_category`, `my@category`
 
+### نظام رفع الصور المحسن
+- **رفع صورة واحدة**: `/api/admin/upload/image`
+- **رفع صور متعددة**: `/api/admin/upload/images` (حتى 10 صور)
+- **معالجة الصور**: تحجيم وتحسين تلقائي باستخدام Sharp
+- **تنسيق الاستجابة المحسن**: استجابة مفصلة مع البيانات الوصفية
+- **إدارة الملفات**: نقاط نهاية للحذف والحصول على المعلومات
+
+#### تنسيق الاستجابة المحسن
+```json
+{
+  "success": true,
+  "data": {
+    "url": "http://localhost:4000/uploads/images/1703123456789-abc123def.jpg",
+    "filename": "1703123456789-abc123def.jpg",
+    "size": 245760,
+    "originalName": "product-image.jpg",
+    "mimeType": "image/jpeg",
+    "dimensions": {
+      "width": 1200,
+      "height": 800
+    },
+    "uploadedAt": "2024-01-15T10:30:45.123Z"
+  },
+  "message": "Image uploaded successfully"
+}
+```
 - Node.js v18+
 - MongoDB
 - npm أو yarn

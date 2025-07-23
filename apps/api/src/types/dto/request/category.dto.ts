@@ -5,7 +5,10 @@ export const CreateCategoryRequestSchema = z.object({
     en: z.string().min(1).max(100),
     ar: z.string().min(1).max(100),
   }),
-  slug: z.string().min(1).max(100),
+  slug: z.string()
+    .min(1, "Slug is required")
+    .max(100, "Slug cannot exceed 100 characters")
+    .regex(/^[a-z0-9-]+$/, "Slug can only contain lowercase letters, numbers, and hyphens"),
   image: z.string().url().optional(),
 })
 

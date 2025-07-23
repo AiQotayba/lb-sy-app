@@ -1,29 +1,28 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { useRouter, useParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { ArrowLeft, Save, Eye, EyeOff, Loader2, XCircle } from "lucide-react"
+import { ArrowLeft, Eye, EyeOff, Loader2, Save, XCircle } from "lucide-react"
 import Link from "next/link"
-import { useToast } from "@/hooks/use-toast"
+import { useParams, useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
 
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
+import useApi from "@/hooks/useApi"
 import { editUserSchema } from "@/lib/schemas"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { toast } from "sonner"
 import type { z } from "zod"
-import { apiGetUserById, apiUpdateUser } from "@/lib/mock-api-data"
 
 type EditUserFormValues = z.infer<typeof editUserSchema>
 
 export default function EditUserPage() {
   const router = useRouter()
   const params = useParams()
-  const { toast } = useToast()
   const userId = params.id as string
 
   const {
@@ -51,12 +50,14 @@ export default function EditUserPage() {
 
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const api = useApi()
 
   useEffect(() => {
     const fetchUser = async () => {
       setIsLoading(true)
       setError(null)
-      const response = await apiGetUserById(userId)
+      // Fetch user data by ID
+      const response = await api.get(`/admin/users/${userId}`)
       const user = response.data
 
       if (user) {
@@ -85,27 +86,18 @@ export default function EditUserPage() {
         isActive: data.isActive,
       }
 
-      const response = await apiUpdateUser(userId, userToUpdate)
+      const response = await api.put(`/admin/users/${userId}`, userToUpdate)
 
       if (response.data) {
-        toast({
-          title: "User Updated!",
-          description: `User "${data.username}" has been updated successfully.`,
-        })
+
+
+        toast.success(`User Updated! User "${data.username}" has been updated successfully.`)
         router.push("/dashboard/users")
       } else {
-        toast({
-          title: "Error",
-          description: response.error || "Failed to update user. Please try again.",
-          variant: "destructive",
-        })
+        toast.error(`Error: ${response.message || "Failed to update user. Please try again."}`)
       }
     } catch (error) {
-      toast({
-        title: "Error",
-        description: "An unexpected error occurred. Please try again.",
-        variant: "destructive",
-      })
+      toast.error(`Error: An unexpected error occurred. Please try again.`)
     }
   }
 

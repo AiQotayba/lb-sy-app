@@ -1,14 +1,14 @@
-import type { Request, Response } from "express"
+import { asyncHandler, ConflictError, NotFoundError, ValidationError } from "@/middlewares/error.middleware"
 import { Category } from "@/models/Category.model"
 import { Product } from "@/models/Product.model"
+import type { CreateCategoryRequest, UpdateCategoryRequest } from "@/types/dto/request/category.dto"
+import { LocalizedString } from "@/types/dto/request/product.dto"
+import type { PaginationQuery } from "@/types/dto/response/api.dto"
 import { ApiResponseUtil } from "@/utils/apiResponse"
 import { PaginationUtil } from "@/utils/pagination"
 import { SecurityUtil } from "@/utils/security"
-import { asyncHandler } from "@/middlewares/error.middleware"
-import { NotFoundError, ValidationError, ConflictError } from "@/middlewares/error.middleware"
-import type { CreateCategoryRequest, UpdateCategoryRequest } from "@/types/dto/request/category.dto"
-import type { PaginationQuery } from "@/types/dto/response/api.dto"
-import { LocalizedString } from "@/types/dto/request/product.dto"
+import { ValidationUtil } from "@/utils/validation"
+import type { Request, Response } from "express"
 
 export class CategoryController {
   // Public: Get all categories
@@ -38,7 +38,7 @@ export class CategoryController {
 
   // Public: Get category by slug with products
   static getCategoryBySlug = asyncHandler(async (req: Request, res: Response) => {
-    const { slug } = req.params
+    const { id: slug } = req.params
 
     const lang = req.lang as keyof LocalizedString
 
@@ -100,22 +100,27 @@ export class CategoryController {
 
     ApiResponseUtil.success(res, category, "Category created successfully", 201)
   })
-
-  // Admin: Update category
   static updateCategory = asyncHandler(
     async (req: Request<{ id: string }, {}, UpdateCategoryRequest>, res: Response) => {
       const { id } = req.params
       const updateData = req.body
 
-      if (!SecurityUtil.isValidObjectId(id)) {
-        throw new ValidationError("Invalid category ID format")
-      }
+      // نحدد نوع المعرف: ID أم Slug
+      const isObjectId = SecurityUtil.isValidObjectId(id)
+      const query = isObjectId ? { _id: id } : { slug: id }
 
-      // Check for duplicate names if updating
+      // التحقق من الاسم المكرر
       if (updateData.name) {
         const existingCategory = await Category.findOne({
-          _id: { $ne: id },
-          $or: [{ "name.en": updateData.name.en }, { "name.ar": updateData.name.ar }],
+          ...query,
+          $or: [
+            { "name.en": updateData.name.en },
+            { "name.ar": updateData.name.ar }
+          ],
+          // نتأكد ألا تكون نفس الفئة
+          ...(isObjectId
+            ? { _id: { $ne: id } }
+            : { slug: { $ne: id } }),
         })
 
         if (existingCategory) {
@@ -123,18 +128,20 @@ export class CategoryController {
         }
       }
 
-      const category = await Category.findByIdAndUpdate(id, updateData, {
+      // التحديث باستخدام المعرف المناسب
+      const category = await Category.findOneAndUpdate(query, updateData, {
         new: true,
         runValidators: true,
       }).populate("productCount")
 
       if (!category) {
-        throw new NotFoundError("Category")
+        throw new NotFoundError("Category not found")
       }
 
       ApiResponseUtil.success(res, category, "Category updated successfully")
-    },
+    }
   )
+
 
   // Admin: Delete category
   static deleteCategory = asyncHandler(async (req: Request<{ id: string }>, res: Response) => {
@@ -215,5 +222,37 @@ export class CategoryController {
     }
 
     ApiResponseUtil.success(res, response, "Category statistics retrieved successfully")
+  })
+
+  // Admin: Get category by slug (with both languages)
+  static getAdminCategoryBySlug = asyncHandler(async (req: Request, res: Response) => {
+    const { slug } = req.params
+
+    // Validate slug format
+    if (!ValidationUtil.isValidSlug(slug || "")) {
+      throw new ValidationError("Invalid slug format. Slug can only contain lowercase letters, numbers, and hyphens")
+    }
+
+    const category = await Category.findOne({ slug }).populate("productCount")
+
+    if (!category) {
+      throw new NotFoundError("Category")
+    }
+
+    // Return category with both languages for admin view
+    const adminCategoryData = {
+      id: category._id,
+      name: {
+        en: category.name.en,
+        ar: category.name.ar,
+      },
+      slug: category.slug,
+      image: category.image,
+      productCount: category.productCount || 0,
+      createdAt: category.createdAt,
+      updatedAt: category.updatedAt,
+    }
+
+    ApiResponseUtil.success(res, adminCategoryData, "Category retrieved successfully")
   })
 }
