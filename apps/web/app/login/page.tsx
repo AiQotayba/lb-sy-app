@@ -14,8 +14,8 @@ import { toast } from "sonner"
 import { z } from "zod"
 
 const loginSchema = z.object({
-  username: z.string().min(1, "Username is required"),
-  password: z.string().min(1, "Password is required"),
+  username: z.string().min(1, "اسم المستخدم مطلوب"),
+  password: z.string().min(1, "كلمة المرور مطلوبة"),
 })
 
 type LoginFormData = z.infer<typeof loginSchema>
@@ -48,31 +48,30 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8" dir="rtl" lang="ar">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
-          <h2 className="mt-6 text-3xl font-extrabold text-gray-900">Sign in to your account</h2>
-          <p className="mt-2 text-sm text-gray-600">Access your admin dashboard</p>
+          <h2 className="mt-6 text-3xl font-extrabold text-gray-900">تسجيل الدخول إلى حسابك</h2>
+          <p className="mt-2 text-sm text-gray-600">ادخل إلى لوحة تحكم الإدارة</p>
         </div>
 
         <Card>
           <CardHeader>
             <div className="flex justify-between items-center">
-              <CardTitle>Welcome Back</CardTitle>
-              {/* Language toggle removed */}
+              <CardTitle>مرحباً بعودتك</CardTitle>
             </div>
-            <CardDescription>Enter your credentials to access the admin panel</CardDescription>
+            <CardDescription>أدخل بيانات الدخول للوصول إلى لوحة التحكم</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="username">Username</Label>
+                <Label htmlFor="username">اسم المستخدم</Label>
                 <Input
                   id="username"
                   type="text"
                   {...register("username")}
                   disabled={isSubmitting}
-                  placeholder="Enter your username"
+                  placeholder="ادخل اسم المستخدم"
                   aria-invalid={errors.username ? "true" : "false"}
                 />
                 {errors.username && (
@@ -81,21 +80,21 @@ export default function LoginPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">كلمة المرور</Label>
                 <div className="relative">
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
                     {...register("password")}
                     disabled={isSubmitting}
-                    placeholder="Enter your password"
+                    placeholder="ادخل كلمة المرور"
                     aria-invalid={errors.password ? "true" : "false"}
                   />
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    className="absolute left-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                     onClick={() => setShowPassword(!showPassword)}
                     disabled={isSubmitting}
                   >
@@ -109,13 +108,13 @@ export default function LoginPage() {
 
               <Button type="submit" className="w-full" disabled={isSubmitting}>
                 {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Sign In
+                تسجيل الدخول
               </Button>
             </form>
 
             <div className="mt-4 text-center text-sm text-gray-600">
-              <p>Demo credentials:</p>
-              <p>Username: admin | Password: password</p>
+              <p>بيانات تجريبية:</p>
+              <p>اسم المستخدم: admin | كلمة المرور: password</p>
             </div>
           </CardContent>
         </Card>

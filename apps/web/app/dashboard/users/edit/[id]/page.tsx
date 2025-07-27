@@ -6,14 +6,15 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { ArrowLeft, Eye, EyeOff, Loader2, Save, XCircle } from "lucide-react"
-import Link from "next/link"
-import { useParams, useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
-
 import useApi from "@/hooks/useApi"
 import { editUserSchema } from "@/lib/schemas"
+
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useQuery } from "@tanstack/react-query"
+import { ArrowRight, Eye, EyeOff, Loader2, Save, XCircle } from "lucide-react"
+import Link from "next/link"
+import { useParams, useRouter } from "next/navigation"
+import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import type { z } from "zod"
@@ -24,11 +25,14 @@ export default function EditUserPage() {
   const router = useRouter()
   const params = useParams()
   const userId = params.id as string
+  const api = useApi()
+  const [showPassword, setShowPassword] = useState(false)
 
   const {
     register,
     handleSubmit,
     setValue,
+    setError,
     watch,
     reset,
     formState: { errors, isSubmitting },
@@ -46,42 +50,31 @@ export default function EditUserPage() {
   const role = watch("role")
   const isActive = watch("isActive")
 
-  const [showPassword, setShowPassword] = useState(false)
-
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const api = useApi()
-
-  useEffect(() => {
-    const fetchUser = async () => {
-      setIsLoading(true)
-      setError(null)
-      // Fetch user data by ID
+  const { isLoading, error } = useQuery({
+    queryKey: ["user", userId],
+    queryFn: async () => {
       const response = await api.get(`/admin/users/${userId}`)
       const user = response.data
-
-      if (user) {
-        reset({
-          username: user.username,
-          email: user.email,
-          password: "",
-          role: user.role,
-          isActive: user.isActive,
-        })
-      } else {
-        setError("User not found.")
-      }
-      setIsLoading(false)
-    }
-    fetchUser()
-  }, [userId, reset])
+      if (!user) throw new Error("لم يتم العثور على المستخدم.")
+      reset({
+        username: user.username,
+        email: user.email,
+        password: "",
+        role: user.role,
+        isActive: user.isActive,
+      })
+      return user
+    },
+  })
 
   const onSubmit = async (data: EditUserFormValues) => {
+    console.log(data);
+    
     try {
       const userToUpdate = {
         username: data.username,
         email: data.email,
-        password: data.password || undefined, // Only send if changed
+        password: data.password || undefined,
         role: data.role,
         isActive: data.isActive,
       }
@@ -89,15 +82,26 @@ export default function EditUserPage() {
       const response = await api.put(`/admin/users/${userId}`, userToUpdate)
 
       if (response.data) {
-
-
-        toast.success(`User Updated! User "${data.username}" has been updated successfully.`)
+        toast.success(`تم تحديث المستخدم "${data.username}" بنجاح.`)
         router.push("/dashboard/users")
       } else {
-        toast.error(`Error: ${response.message || "Failed to update user. Please try again."}`)
+        toast.error("حدث خطأ أثناء تحديث المستخدم.")
       }
-    } catch (error) {
-      toast.error(`Error: An unexpected error occurred. Please try again.`)
+    } catch (err: any) {
+      const message = err?.response?.data?.message || "حدث خطأ غير متوقع. حاول مرة أخرى."
+
+      // توزيع الأخطاء من السيرفر على الحقول
+      if (err?.response?.data?.errors) {
+        const errorsFromAPI = err.response.data.errors
+        for (const key in errorsFromAPI) {
+          setError(key as keyof EditUserFormValues, {
+            type: "server",
+            message: errorsFromAPI[key],
+          })
+        }
+      }
+
+      toast.error(message)
     }
   }
 
@@ -111,66 +115,66 @@ export default function EditUserPage() {
 
   if (error) {
     return (
-      <div className="min-h-[calc(100vh-100px)] flex flex-col items-center justify-center text-red-600">
+      <div dir="rtl" className="min-h-[calc(100vh-100px)] flex flex-col items-center justify-center text-red-600">
         <XCircle className="h-12 w-12 mb-4" />
-        <h1 className="text-2xl font-bold">{error}</h1>
+        <h1 className="text-2xl font-bold">{(error as Error).message}</h1>
         <Button className="mt-4" asChild>
-          <Link href="/dashboard/users">Back to Users</Link>
+          <Link href="/dashboard/users">العودة إلى قائمة المستخدمين</Link>
         </Button>
       </div>
     )
   }
 
   return (
-    <div className="space-y-6">
+    <div dir="rtl" className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Edit User</h1>
-          <p className="mt-2 text-gray-600">Modify the details of the user</p>
+          <h1 className="text-3xl font-bold text-gray-900">تعديل مستخدم</h1>
+          <p className="mt-2 text-gray-600">قم بتحديث معلومات المستخدم المطلوبة</p>
         </div>
         <Button variant="outline" asChild>
           <Link href="/dashboard/users">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Users
+            <ArrowRight className="ml-2 h-4 w-4" />
+            العودة
           </Link>
         </Button>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>User Details</CardTitle>
-          <CardDescription>Update the information for this user</CardDescription>
+          <CardTitle>بيانات المستخدم</CardTitle>
+          <CardDescription>قم بتعديل المعلومات الخاصة بهذا المستخدم</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="username">Username *</Label>
-                <Input id="username" {...register("username")} placeholder="e.g., john.doe" />
+                <Label htmlFor="username">اسم المستخدم *</Label>
+                <Input id="username" {...register("username")} placeholder="مثلاً: ahmad.salem" />
                 {errors.username && <p className="text-red-500 text-sm">{errors.username.message}</p>}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="email">Email *</Label>
-                <Input id="email" type="email" {...register("email")} placeholder="e.g., user@example.com" />
+                <Label htmlFor="email">البريد الإلكتروني *</Label>
+                <Input id="email" type="email" {...register("email")} placeholder="مثلاً: user@example.com" />
                 {errors.email && <p className="text-red-500 text-sm">{errors.email.message}</p>}
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="password">Password (Leave blank to keep current)</Label>
+                <Label htmlFor="password">كلمة المرور (اتركها فارغة للإبقاء على الحالية)</Label>
                 <div className="relative">
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
                     {...register("password")}
-                    placeholder="Enter new password"
+                    placeholder="أدخل كلمة مرور جديدة"
                   />
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    className="absolute left-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                     onClick={() => setShowPassword(!showPassword)}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -179,17 +183,17 @@ export default function EditUserPage() {
                 {errors.password && <p className="text-red-500 text-sm">{errors.password.message}</p>}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="role">Role *</Label>
+                <Label htmlFor="role">الدور *</Label>
                 <Select
                   value={role}
                   onValueChange={(value) => setValue("role", value as "admin" | "editor", { shouldValidate: true })}
                 >
                   <SelectTrigger id="role">
-                    <SelectValue placeholder="Select a role" />
+                    <SelectValue placeholder="اختر الدور" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="admin">Admin</SelectItem>
-                    <SelectItem value="editor">Editor</SelectItem>
+                    <SelectItem value="admin">مدير</SelectItem>
+                    <SelectItem value="editor">محرر</SelectItem>
                   </SelectContent>
                 </Select>
                 {errors.role && <p className="text-red-500 text-sm">{errors.role.message}</p>}
@@ -202,19 +206,19 @@ export default function EditUserPage() {
                 checked={isActive}
                 onCheckedChange={(checked) => setValue("isActive", checked as boolean, { shouldValidate: true })}
               />
-              <Label htmlFor="isActive">Account is Active</Label>
+              <Label htmlFor="isActive">الحساب مفعل</Label>
             </div>
 
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                  Updating User...
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white ml-2"></div>
+                  جاري التحديث...
                 </>
               ) : (
                 <>
-                  <Save className="mr-2 h-4 w-4" />
-                  Update User
+                  <Save className="ml-2 h-4 w-4" />
+                  تحديث المستخدم
                 </>
               )}
             </Button>

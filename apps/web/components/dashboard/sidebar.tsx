@@ -15,17 +15,18 @@ const navigation = [
   // { name: "الإعدادات", href: "/dashboard/settings", icon: Settings },
 ]
 
-export function DashboardSidebar() {
+export function DashboardSidebar({ view = false }: any) {
   const pathname = usePathname()
 
   return (
-    <div className="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-64 lg:!flex-col">
-      <div className="flex grow !flex-col gap-y-5 overflow-y-auto bg-white px-6 pb-4 shadow-sm border-r">
-        <div className="flex !flex-col shrink-0 py-4 items-center">
+    <div className={`${!view && "hidden"} lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-64 lg:!flex-col`}>
+      <div className="flex grow !flex-col gap-y-5 overflow-y-auto bg-white px-6 shadow-sm">
+        {!view && <div className="flex !flex-col shrink-0 py-4 items-center">
           {/* logo */}
           <Image src="/images/al-louzi-barakat-logo.png" alt="logo" width={100} height={100} />
           <h1 className="text-xl font-bold text-red-500">Al-Louzi & Barakat admin</h1>
         </div>
+        }
         <nav className="flex flex-1 flex-col">
           <ul role="list" className="flex flex-1 !flex-col gap-y-7 !gap-2 -mx-2 space-y-1">
             {navigation.map((item) => {

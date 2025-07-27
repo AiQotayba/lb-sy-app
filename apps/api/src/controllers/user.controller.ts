@@ -1,13 +1,12 @@
-import type { Request, Response } from "express"
+import { asyncHandler, ConflictError, ForbiddenError, NotFoundError, ValidationError } from "@/middlewares/error.middleware"
 import { User } from "@/models/User.model"
+import { IUser } from "@/types/custom/user"
+import type { PaginationQuery } from "@/types/dto/response/api.dto"
 import { ApiResponseUtil } from "@/utils/apiResponse"
 import { PaginationUtil } from "@/utils/pagination"
 import { SecurityUtil } from "@/utils/security"
-import { asyncHandler } from "@/middlewares/error.middleware"
-import { NotFoundError, ValidationError, ConflictError, ForbiddenError } from "@/middlewares/error.middleware"
-import type { PaginationQuery } from "@/types/dto/response/api.dto"
+import type { Request, Response } from "express"
 import { z } from "zod"
-import { IUser } from "@/types/custom/user"
 
 const CreateUserSchema = z.object({
   username: z.string().min(3).max(50),
@@ -19,6 +18,7 @@ const UpdateUserSchema = z.object({
   username: z.string().min(3).max(50).optional(),
   password: z.string().min(6).max(100).optional(),
   role: z.enum(["admin", "editor"]).optional(),
+  isActive: z.boolean()
 })
 
 type CreateUserRequest = z.infer<typeof CreateUserSchema>

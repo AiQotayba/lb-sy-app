@@ -1,44 +1,47 @@
 "use client"
 
-import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Menu } from "lucide-react"
-import { useState } from "react"
 import Image from "next/image"
+import Link from "next/link"
+import { useState } from "react"
 
 export function PublicHeader() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   const navigation = [
-    { name: "Home", href: "/" },
-    { name: "Products", href: "/products" },
-    { name: "Categories", href: "/categories" },
-    { name: "Contact", href: "/contact" },
+    { name: "الرئيسية", href: "/" },
+    { name: "المنتجات", href: "/products" },
+    { name: "الفئات", href: "/categories" },
+    { name: "تواصل معنا", href: "/contact" },
   ]
 
   return (
-    <header className="bg-white shadow-sm border-b">
+    <header className="bg-gradient-to-tr from-gray-100 to-gray-200 border-b-2 border-[#E53935] shadow-sm" dir="rtl" lang="ar">
       <div className="container mx-auto px-4">
-        <div className="flex justify-between items-center h-16">
+        <div className="flex flex-row justify-between items-center h-20">
           {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2">
+          <Link href="/" className="flex flex-row items-center space-x-reverse space-x-3">
             <Image
               src="/images/al-louzi-barakat-logo.png"
               alt="Al-Louzi & Barakat Logo"
-              width={40}
-              height={40}
-              className="rounded-full"
+              width={54}
+              height={54}
+              className="rounded-full border-4 border-[#E53935] shadow-lg bg-white"
             />
-            <span className="text-xl font-bold text-gray-900">Al-Louzi & Barakat</span>
+            <span className="flex flex-col items-end">
+              <span className="text-2xl font-extrabold text-black font-sans leading-tight" style={{fontFamily: 'Tajawal, Cairo, sans-serif'}}>اللوزي وبركات</span>
+              <span className="text-xs font-bold text-[#E53935] tracking-widest mt-1">AL-LOUZI & BARAKAT</span>
+            </span>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex space-x-8">
+          <nav className="hidden md:flex flex-row-reverse space-x-reverse space-x-8">
             {navigation.map((item) => (
               <Link
                 key={item.name}
                 href={item.href}
-                className="text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                className="text-black hover:text-[#E53935] font-bold transition-colors duration-200 px-3 py-1 rounded-full hover:bg-[#ffeaea]"
               >
                 {item.name}
               </Link>
@@ -46,13 +49,10 @@ export function PublicHeader() {
           </nav>
 
           {/* Actions */}
-          <div className="flex items-center space-x-4">
-            {/* Language toggle removed */}
-
-            <Button asChild>
-              <Link href="/login">Admin Login</Link>
+          <div className="flex flex-row-reverse items-center space-x-reverse space-x-4">
+            <Button asChild className="bg-[#E53935] hover:bg-[#b71c1c] text-white font-bold px-6 py-2 rounded-full shadow-md transition-all">
+              <Link href="/login">دخول الإدارة</Link>
             </Button>
-
             {/* Mobile menu button */}
             <Button
               variant="ghost"
@@ -60,7 +60,7 @@ export function PublicHeader() {
               className="md:hidden"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-5 w-5 text-[#E53935]" />
             </Button>
           </div>
         </div>
@@ -73,13 +73,12 @@ export function PublicHeader() {
                 <Link
                   key={item.name}
                   href={item.href}
-                  className="text-gray-600 hover:text-blue-600 font-medium py-2 transition-colors"
+                  className="text-black hover:text-[#E53935] font-bold py-2 transition-colors duration-200 px-3 rounded-full hover:bg-[#ffeaea] text-right"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   {item.name}
                 </Link>
               ))}
-              {/* Language toggle removed from mobile menu */}
             </nav>
           </div>
         )}
