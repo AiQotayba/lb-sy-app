@@ -58,7 +58,16 @@ const ProductSchema = new Schema<IProduct>(
         type: String,
         required: true,
         validate: {
-          validator: (v: string) => /^https?:\/\/.+\.(jpg|jpeg|png|webp|gif)$/i.test(v),
+          validator: (v: string) => {
+            if (!v) return false // Images are required
+            // Check if it's a valid URL
+            try {
+              new URL(v)
+              return true
+            } catch {
+              return false
+            }
+          },
           message: "Each image must be a valid URL",
         },
       },

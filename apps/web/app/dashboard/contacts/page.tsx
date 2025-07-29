@@ -4,15 +4,14 @@ import { Pagination } from "@/components/shared/pagination"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import useApi from "@/hooks/useApi"
 import { getErrorMessage } from "@/lib/utils"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { CheckCircle2, Clock, Eye, Loader2, MoreHorizontal, Search, Trash, XCircle } from "lucide-react"
-import { useState } from "react"
+import { Building, Calendar, CheckCircle2, Eye, Loader2, Mail, Phone, Search, Trash, XCircle } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
 interface Contact {
@@ -25,43 +24,81 @@ interface Contact {
   message: string
 }
 
-interface ContactsResponse {
-  data: Contact[]
-  meta: {
-    total: number
-    page: number
-    limit: number
-    totalPages: number
-  }
+interface PaginationData {
+  page: number
+  limit: number
+  total: number
+  totalPages: number
 }
+
+interface ApiResponse<T> {
+  success: boolean
+  data: T
+  message?: string
+  pagination?: PaginationData
+}
+
+type ContactsResponse = ApiResponse<Contact[]>
 
 export default function ContactsPage() {
   const [searchTerm, setSearchTerm] = useState("")
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("")
   const [filterStatus, setFilterStatus] = useState("all")
   const [currentPage, setCurrentPage] = useState(1)
+  const [selectedContact, setSelectedContact] = useState<Contact | null>(null)
+  const [isMessageDialogOpen, setIsMessageDialogOpen] = useState(false)
   const itemsPerPage = 10
   const api = useApi()
   const queryClient = useQueryClient()
+  const searchInputRef = useRef<HTMLInputElement>(null)
+
+  // Debounce search term
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm)
+      setCurrentPage(1) // Reset page when search changes
+    }, 500)
+
+    return () => clearTimeout(timer)
+  }, [searchTerm])
+
+  // Preserve focus after re-render
+  useEffect(() => {
+    if (searchInputRef.current && document.activeElement === searchInputRef.current) {
+      const cursorPosition = searchInputRef.current.selectionStart
+      setTimeout(() => {
+        if (searchInputRef.current) {
+          searchInputRef.current.focus()
+          searchInputRef.current.setSelectionRange(cursorPosition, cursorPosition)
+        }
+      }, 0)
+    }
+  })
 
   const { data, isLoading, error } = useQuery<ContactsResponse>({
-    queryKey: ['contacts', currentPage, searchTerm, filterStatus],
-    queryFn: async () => {
+    queryKey: ['contacts', currentPage, debouncedSearchTerm, filterStatus],
+    queryFn: async (): Promise<ContactsResponse> => {
       const response = await api.get<ContactsResponse>(
-        `/admin/contacts?page=${currentPage}&limit=${itemsPerPage}&lang=en${searchTerm ? `&search=${searchTerm}` : ''
+        `/admin/contacts?page=${currentPage}&limit=${itemsPerPage}&lang=en${debouncedSearchTerm ? `&search=${debouncedSearchTerm}` : ''
         }${filterStatus !== 'all' ? `&status=${filterStatus}` : ''}`
       )
       if (!response.success) {
-        throw new Error(response.message || "فشل تحميل جهات الاتصال")
+        // Create a proper Error object with the message
+        const errorMessage = response.message || "فشل تحميل جهات الاتصال"
+        throw new Error(errorMessage)
       }
-      return response.data
-    }
+      return response as ContactsResponse
+    },
+    retry: 2,
+    staleTime: 5 * 60 * 1000, // 5 minutes
   })
 
   const updateStatusMutation = useMutation({
     mutationFn: async ({ contactId, newStatus }: { contactId: string; newStatus: string }) => {
       const response = await api.put(`/admin/contacts/${contactId}/status`, { status: newStatus })
       if (!response.success) {
-        throw new Error(response.message || "فشل تحديث حالة جهة الاتصال")
+        const errorMessage = response.message || "فشل تحديث حالة جهة الاتصال"
+        throw new Error(errorMessage)
       }
       return response.data
     },
@@ -69,8 +106,9 @@ export default function ContactsPage() {
       queryClient.invalidateQueries({ queryKey: ['contacts'] })
       toast.success("تم تحديث حالة جهة الاتصال بنجاح")
     },
-    onError: (error: Error) => {
-      toast.error(getErrorMessage(error))
+    onError: (error: any) => {
+      const errorMessage = getErrorMessage(error)
+      toast.error(errorMessage)
     }
   })
 
@@ -78,7 +116,8 @@ export default function ContactsPage() {
     mutationFn: async (contactId: string) => {
       const response = await api.delete(`/admin/contacts/${contactId}`)
       if (!response.success) {
-        throw new Error(response.message || "فشل حذف جهة الاتصال")
+        const errorMessage = response.message || "فشل حذف جهة الاتصال"
+        throw new Error(errorMessage)
       }
       return response.data
     },
@@ -86,8 +125,9 @@ export default function ContactsPage() {
       queryClient.invalidateQueries({ queryKey: ['contacts'] })
       toast.success("تم حذف جهة الاتصال بنجاح")
     },
-    onError: (error: Error) => {
-      toast.error(getErrorMessage(error))
+    onError: (error: any) => {
+      const errorMessage = getErrorMessage(error)
+      toast.error(errorMessage)
     }
   })
 
@@ -137,6 +177,16 @@ export default function ContactsPage() {
     }
   }
 
+  const handleViewMessage = (contact: Contact) => {
+    setSelectedContact(contact)
+    setIsMessageDialogOpen(true)
+  }
+
+  const handleCloseMessageDialog = () => {
+    setIsMessageDialogOpen(false)
+    setSelectedContact(null)
+  }
+
   if (isLoading) {
     return (
       <div className="min-h-[calc(100vh-100px)] flex items-center justify-center">
@@ -157,8 +207,9 @@ export default function ContactsPage() {
     )
   }
 
-  const contacts: any = data || []
-  const totalPages = data?.meta?.totalPages || 1
+  const contacts: Contact[] = data?.data || []
+  const pagination = data?.pagination || { totalPages: 1, total: 0, page: 1 }
+  const totalPages = pagination.totalPages
 
   return (
     <div className="space-y-6">
@@ -172,7 +223,14 @@ export default function ContactsPage() {
       <Card>
         <CardHeader>
           <CardTitle>استفسارات الاتصال</CardTitle>
-          <CardDescription>عرض وإدارة جميع الرسائل الواردة</CardDescription>
+          <CardDescription>
+            عرض وإدارة جميع الرسائل الواردة
+            {pagination.total > 0 && (
+              <span className="block text-sm text-muted-foreground mt-1">
+                إجمالي الرسائل: {pagination.total} | الصفحة {pagination.page} من {pagination.totalPages}
+              </span>
+            )}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center space-x-2 mb-4 gap-2">
@@ -181,31 +239,11 @@ export default function ContactsPage() {
               <Input
                 placeholder="بحث في جهات الاتصال..."
                 value={searchTerm}
-                onChange={(e) => {
-                  setSearchTerm(e.target.value)
-                  setCurrentPage(1)
-                }}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-8"
+                ref={searchInputRef}
               />
             </div>
-            <Select
-              value={filterStatus}
-              onValueChange={(value) => {
-                setFilterStatus(value)
-                setCurrentPage(1)
-              }}
-              dir={"rtl"}
-            >
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="فلترة حسب الحالة" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">جميع الحالات</SelectItem>
-                <SelectItem value="New">جديد</SelectItem>
-                <SelectItem value="Pending">قيد المعالجة</SelectItem>
-                <SelectItem value="Resolved">تم الحل</SelectItem>
-              </SelectContent>
-            </Select>
           </div>
 
           <div className="rounded-md border">
@@ -214,7 +252,6 @@ export default function ContactsPage() {
                 <TableRow className="*:!text-start">
                   <TableHead>اسم الشركة</TableHead>
                   <TableHead>البريد الإلكتروني</TableHead>
-                  {/* <TableHead>الهاتف</TableHead> */}
                   <TableHead>الحالة</TableHead>
                   <TableHead>تاريخ الاستلام</TableHead>
                   <TableHead className="text-right">الإجراءات</TableHead>
@@ -223,57 +260,36 @@ export default function ContactsPage() {
               <TableBody>
                 {contacts.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8 text-gray-500">
+                    <TableCell colSpan={5} className="text-center py-8 text-gray-500">
                       لم يتم العثور على استفسارات اتصال.
                     </TableCell>
                   </TableRow>
                 ) : (
-                  contacts.map((contact: any) => (
+                  contacts.map((contact: Contact) => (
                     <TableRow key={contact.id}>
                       <TableCell className="font-medium">{contact.companyName}</TableCell>
                       <TableCell>{contact.email}</TableCell>
-                      {/* <TableCell>{contact.phone || "غير متوفر"}</TableCell> */}
                       <TableCell>{getStatusBadge(contact.status)}</TableCell>
                       <TableCell className="text-sm">{formatDate(contact.createdAt)}</TableCell>
                       <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="h-8 w-8 p-0">
-                              <MoreHorizontal className="h-4 w-4" />
+                        <div className="flex items-center gap-2 justify-end">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 px-3"
+                            onClick={() => handleViewMessage(contact)}
+                          >
+                            <Eye className="h-4 w-4 mx-1" />
                             </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem className="flex items-center gap-2">
-                              <Eye className="h-4 w-4" />
-                              عرض الرسالة
-                            </DropdownMenuItem>
-                            {contact.status !== "Resolved" && (
-                              <DropdownMenuItem
-                                className="flex items-center gap-2"
-                                onClick={() => handleUpdateStatus(contact.id, "Resolved")}
-                              >
-                                <CheckCircle2 className="h-4 w-4" />
-                                تعيين كـ "تم الحل"
-                              </DropdownMenuItem>
-                            )}
-                            {contact.status !== "Pending" && contact.status !== "New" && (
-                              <DropdownMenuItem
-                                className="flex items-center gap-2"
-                                onClick={() => handleUpdateStatus(contact.id, "Pending")}
-                              >
-                                <Clock className="h-4 w-4" />
-                                تعيين كـ "قيد المعالجة"
-                              </DropdownMenuItem>
-                            )}
-                            <DropdownMenuItem
-                              className="flex items-center gap-2 text-red-600"
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 px-3 text-red-600 hover:text-red-700"
                               onClick={() => handleDeleteContact(contact.id)}
                             >
-                              <Trash className="h-4 w-4" />
-                              حذف
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                            <Trash className="h-4 w-4 mx-1" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))
@@ -286,6 +302,107 @@ export default function ContactsPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Message View Dialog */}
+      <Dialog open={isMessageDialogOpen} onOpenChange={setIsMessageDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-xl">
+              <Mail className="h-5 w-5 text-[#E53935]" />
+              تفاصيل الرسالة
+            </DialogTitle>
+            <DialogDescription>
+              عرض تفاصيل كاملة لرسالة جهة الاتصال
+            </DialogDescription>
+          </DialogHeader>
+
+          {selectedContact && (
+            <div className="space-y-6">
+              {/* Contact Info Card */}
+              <Card className="bg-gray-50">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-lg">
+                    <Building className="h-5 w-5 text-[#E53935]" />
+                    معلومات جهة الاتصال
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-gray-600">اسم الشركة</label>
+                      <p className="text-lg font-semibold">{selectedContact.companyName}</p>
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-gray-600">البريد الإلكتروني</label>
+                      <p className="text-lg">{selectedContact.email}</p>
+                    </div>
+                    {selectedContact.phone && (
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-600">رقم الهاتف</label>
+                        <p className="text-lg flex items-center gap-2">
+                          <Phone className="h-4 w-4 text-[#E53935]" />
+                          {selectedContact.phone}
+                        </p>
+                      </div>
+                    )}
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-gray-600">تاريخ الاستلام</label>
+                      <p className="text-lg flex items-center gap-2">
+                        <Calendar className="h-4 w-4 text-[#E53935]" />
+                        {formatDate(selectedContact.createdAt)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-600">الحالة</label>
+                    <div>{getStatusBadge(selectedContact.status)}</div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Message Content Card */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-lg">
+                    <Mail className="h-5 w-5 text-[#E53935]" />
+                    محتوى الرسالة
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="bg-white border rounded-lg p-6 min-h-[200px]">
+                    <p className="text-gray-800 leading-relaxed whitespace-pre-wrap">
+                      {selectedContact.message}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Action Buttons */}
+              <div className="flex items-center justify-end pt-4 border-t">
+                <div className="flex gap-2 justify-end">
+                  <Button
+                    variant="outline"
+                    onClick={handleCloseMessageDialog}
+                  >
+                    إغلاق
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    onClick={() => {
+                      handleDeleteContact(selectedContact.id)
+                      handleCloseMessageDialog()
+                    }}
+                  >
+                    <Trash className="h-4 w-4 ml-2" />
+                    حذف
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

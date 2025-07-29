@@ -11,60 +11,87 @@ import { getErrorMessage } from "@/lib/utils"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Edit, Eye, Loader2, MoreHorizontal, Plus, Search, Trash, XCircle } from "lucide-react"
 import Link from "next/link"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
 interface Category {
-  id: string
+  _id: string
   name: {
     en: string
     ar: string
   }
+  image?: string
 }
 
 interface Product {
   id: string
-  name: {
-    en: string
-    ar: string
-  }
-  description: {
-    en: string
-    ar: string
-  }
+  name: string
+  description: string
   category?: Category
   images?: string[]
+  price: number
   createdAt: string
   updatedAt: string
 }
 
+interface PaginationData {
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+}
+
 interface ProductsData {
   items: Product[]
-  totalPages: number
-  currentPage: number
-  totalItems: number
+  pagination: PaginationData
 }
 
 interface ApiResponse<T> {
   success: boolean
   data: T
   message?: string
+  pagination?: PaginationData
 }
 
-type ProductsResponse = ApiResponse<ProductsData>
+type ProductsResponse = ApiResponse<Product[]>
 
 export default function ProductsPage() {
   const [searchTerm, setSearchTerm] = useState("")
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("")
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 10
   const api = useApi()
   const queryClient = useQueryClient()
+  const searchInputRef = useRef<HTMLInputElement>(null)
+
+  // Debounce search term
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm)
+      setCurrentPage(1) // Reset page when search changes
+    }, 500)
+
+    return () => clearTimeout(timer)
+  }, [searchTerm])
+
+  // Preserve focus after re-render
+  useEffect(() => {
+    if (searchInputRef.current && document.activeElement === searchInputRef.current) {
+      const cursorPosition = searchInputRef.current.selectionStart
+      setTimeout(() => {
+        if (searchInputRef.current) {
+          searchInputRef.current.focus()
+          searchInputRef.current.setSelectionRange(cursorPosition, cursorPosition)
+        }
+      }, 0)
+    }
+  })
 
   const { data, isLoading, error } = useQuery<ProductsResponse>({
-    queryKey: ["products", currentPage, searchTerm],
+    queryKey: ["products", currentPage, debouncedSearchTerm],
     queryFn: async (): Promise<ProductsResponse> => {
       const response = await api.get<ProductsResponse>(
-        `/public/products?page=${currentPage}&limit=${itemsPerPage}&search=${searchTerm}`
+        `/public/products?page=${currentPage}&limit=${itemsPerPage}&search=${debouncedSearchTerm}`
       )
       if (!response.success) {
         throw new Error(response.message || "Failed to fetch products")
@@ -83,7 +110,7 @@ export default function ProductsPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] })
-      toast.success("Product deleted successfully")
+      toast.success("تم حذف المنتج بنجاح")
     },
     onError: (error: Error) => {
       toast.error(getErrorMessage(error))
@@ -95,13 +122,13 @@ export default function ProductsPage() {
   }
 
   const handleDeleteProduct = async (productId: string) => {
-    if (window.confirm("Are you sure you want to delete this product?")) {
+    if (window.confirm("هل أنت متأكد أنك تريد حذف هذا المنتج؟")) {
       deleteMutation.mutate(productId)
     }
   }
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
+    return new Date(dateString).toLocaleDateString("ar-EG", {
       year: "numeric",
       month: "short",
       day: "numeric",
@@ -128,8 +155,9 @@ export default function ProductsPage() {
     )
   }
 
-  const products: any = data?.data || []
-  const totalPages = data?.data.totalPages || 1
+  const products: Product[] = data?.data || []
+  const pagination = data?.pagination || { totalPages: 1, total: 0, page: 1 }
+  const totalPages = pagination.totalPages
 
   return (
     <div className="space-y-6">
@@ -149,7 +177,14 @@ export default function ProductsPage() {
       <Card>
         <CardHeader>
           <CardTitle>قائمة المنتجات</CardTitle>
-          <CardDescription>عرض وإدارة جميع المنتجات في الكتالوج الخاص بك</CardDescription>
+          <CardDescription>
+            عرض وإدارة جميع المنتجات في الكتالوج الخاص بك
+            {pagination.total > 0 && (
+              <span className="block text-sm text-muted-foreground mt-1">
+                إجمالي المنتجات: {pagination.total} | الصفحة {pagination.page} من {pagination.totalPages}
+              </span>
+            )}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center space-x-2 mb-4">
@@ -160,8 +195,8 @@ export default function ProductsPage() {
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value)
-                  setCurrentPage(1)
                 }}
+                ref={searchInputRef}
                 className="pl-8"
               />
             </div>
@@ -173,6 +208,7 @@ export default function ProductsPage() {
                 <TableRow className="*:!text-start">
                   <TableHead>اسم المنتج</TableHead>
                   <TableHead>الفئة</TableHead>
+                  <TableHead>السعر</TableHead>
                   <TableHead>الصور</TableHead>
                   <TableHead>تاريخ الإنشاء</TableHead>
                   <TableHead className="text-right">الإجراءات</TableHead>
@@ -181,15 +217,16 @@ export default function ProductsPage() {
               <TableBody>
                 {products?.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="text-center py-8 text-gray-500">
+                    <TableCell colSpan={6} className="text-center py-8 text-gray-500">
                       لم يتم العثور على منتجات.
                     </TableCell>
                   </TableRow>
                 ) : (
                   products?.map((product: Product) => (
                     <TableRow key={product.id}>
-                      <TableCell className="font-medium text-start">{product.name as unknown as string}</TableCell>
+                      <TableCell className="font-medium text-start">{product.name}</TableCell>
                       <TableCell>{product.category?.name?.ar || product.category?.name?.en}</TableCell>
+                      <TableCell>{product.price}$ </TableCell>
                       <TableCell>{product.images?.length || 0} صورة</TableCell>
                       <TableCell>{formatDate(product.createdAt)}</TableCell>
                       <TableCell className="text-right">

@@ -3,12 +3,11 @@
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Filter, Loader2, Package, Search, Star } from "lucide-react"
+import { ArrowLeft, ChevronLeft, Filter, Home, Loader2, Package, Search, Sparkles } from "lucide-react"
+import Link from "next/link"
 import { useCallback, useEffect, useRef, useState } from "react"
 
 import ProductCard from "@/components/product/card"
-import { Skeleton } from "@/components/ui/skeleton"
 
 interface Category {
   id: string
@@ -27,19 +26,19 @@ interface Product {
 
 function ProductCardSkeleton() {
   return (
-    <Card className="overflow-hidden">
-      <Skeleton className="aspect-video w-full" />
-      <CardHeader>
-        <Skeleton className="h-4 w-1/2 mb-2" />
-        <Skeleton className="h-6 w-3/4" />
-        <Skeleton className="h-4 w-full" />
+    <Card className="overflow-hidden bg-white/90 backdrop-blur-sm animate-pulse border-2 border-gray-100 shadow-lg hover:shadow-xl transition-all duration-300">
+      <div className="aspect-video bg-gradient-to-br from-gray-200 to-gray-300" />
+      <CardHeader className="bg-gradient-to-r from-gray-50 to-white">
+        <div className="h-4 bg-gray-200 rounded w-1/2 mb-2" />
+        <div className="h-6 bg-gray-200 rounded w-3/4" />
+        <div className="h-4 bg-gray-200 rounded w-full" />
       </CardHeader>
-      <CardContent>
+      <CardContent className="bg-white">
         <div className="flex flex-wrap gap-1 mb-4">
-          <Skeleton className="h-5 w-16" />
-          <Skeleton className="h-5 w-16" />
+          <div className="h-5 w-16 bg-gray-200 rounded" />
+          <div className="h-5 w-16 bg-gray-200 rounded" />
         </div>
-        <Skeleton className="h-10 w-full" />
+        <div className="h-10 w-full bg-gray-200 rounded" />
       </CardContent>
     </Card>
   )
@@ -55,13 +54,19 @@ export default function ProductsPage() {
   const [selectedCategory, setSelectedCategory] = useState("all")
   const [showFeaturedOnly, setShowFeaturedOnly] = useState(false)
   const [sortBy, setSortBy] = useState("name")
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
   const [page, setPage] = useState(1)
   const [hasMore, setHasMore] = useState(true)
-  const itemsPerPage = 9
+  const [isVisible, setIsVisible] = useState(false)
+  const itemsPerPage = 12
 
   const observerRef = useRef<HTMLDivElement | null>(null)
   const intersectionObserver = useRef<IntersectionObserver | null>(null)
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+
+  useEffect(() => {
+    setIsVisible(true)
+  }, [])
 
   const fetchProducts = useCallback(
     async (reset = false) => {
@@ -79,7 +84,7 @@ export default function ProductsPage() {
         const queryParams = new URLSearchParams({
           page: page.toString(),
           limit: itemsPerPage.toString(),
-          lang: 'en',
+          lang: 'ar',
           ...(searchTerm && { search: searchTerm }),
           ...(selectedCategory !== 'all' && { category: selectedCategory }),
           ...(showFeaturedOnly && { featured: 'true' }),
@@ -175,109 +180,165 @@ export default function ProductsPage() {
       }
     }
   }, [hasMore, loading, loadingMore, fetchProducts])
-  console.log(products)
+
   return (
-    <div className="container mx-auto px-4 py-8 min-h-[calc(100vh-100px)] max-w-7xl">
-      <div className="mb-8">
-        <h1 className="text-4xl font-bold text-gray-900 mb-4">Our Products</h1>
-        <p className="text-gray-600 text-lg">Discover our premium collection of organic foods and specialties</p>
-      </div>
+    <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-orange-50 relative overflow-hidden">
+      {/* Background decorative elements */}
+      <div className="absolute inset-0 opacity-30" style={{
+        backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23E53935' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
+      }}></div>
 
-      {/* Filters */}
-      <Card className="mb-8">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Filter className="h-5 w-5" />
-            Filter Products
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {/* Search */}
-            <div className="relative">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-              <Input
-                placeholder="Search products..."
-                onChange={(e) => handleSearch(e.target.value)}
-                className="pl-10"
-              />
+      <div className="container mx-auto px-4 py-8 max-w-7xl relative">
+        {/* Breadcrumb */}
+        <div className={`flex items-center gap-2 text-sm text-gray-600 mb-6 transition-all duration-1000 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0'}`} dir="rtl">
+          <Link href="/" className="hover:text-[#E53935] flex items-center gap-1 transition-colors">
+            <Home className="w-4 h-4" />
+            الرئيسية
+          </Link>
+          <ChevronLeft className="w-4 h-4" />
+          <span className="text-gray-900 font-medium">المنتجات</span>
+        </div>
+
+        {/* Header Section */}
+        <div className={`text-center mb-12 transition-all duration-1000 delay-100 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0'}`}>
+          <div className="relative">
+            <div className="absolute inset-0 bg-gradient-to-r from-red-600/10 to-orange-600/10 rounded-3xl blur-3xl"></div>
+            <div className="relative bg-white/80 backdrop-blur-sm rounded-3xl p-8 border border-red-100 shadow-xl">
+              <div className="inline-flex items-center gap-2 bg-gradient-to-r from-[#E53935] to-[#b71c1c] text-white px-6 py-3 rounded-full text-sm font-bold shadow-lg mb-6">
+                <Package className="w-5 h-5" />
+                <Sparkles className="w-4 h-4" />
+                <span>منتجاتنا</span>
+              </div>
+
+              <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-6 bg-gradient-to-r from-red-600 to-orange-600 bg-clip-text text-transparent"
+                style={{ fontFamily: 'Tajawal, Cairo, sans-serif' }}>
+                منتجاتنا المميزة
+              </h1>
+              <p className="text-gray-700 text-lg md:text-xl max-w-3xl mx-auto leading-relaxed">
+                اكتشف مجموعتنا المتنوعة من المنتجات الغذائية العربية عالية الجودة،
+                مصنعة بأعلى معايير الجودة العالمية
+              </p>
             </div>
+          </div>
+        </div>
 
-            {/* Category Filter */}
-            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-              <SelectTrigger>
-                <SelectValue placeholder="All Categories" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Categories</SelectItem>
-                {categories.map((category) => (
-                  <SelectItem key={category.id} value={category.id}>
-                    {category.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+        {/* Filters */}
+        <Card className={`mb-8 bg-white/90 backdrop-blur-sm border-2 border-red-100 shadow-xl transition-all duration-1000 delay-200 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0'}`}>
+          <CardHeader className="bg-gradient-to-r from-red-50 to-orange-50">
+            <CardTitle className="flex items-center gap-2 text-[#E53935]">
+              <Filter className="h-5 w-5" />
+              البحث في المنتجات
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="bg-white">
+            <div className="flex items-center gap-4">
+              {/* Search */}
+              <div className="relative flex-1">
+                <Search className="absolute right-3 top-3 h-5 w-5 text-gray-400" />
+                <Input
+                  placeholder="ابحث في المنتجات بالاسم أو الوصف..."
+                  onChange={(e) => handleSearch(e.target.value)}
+                  className="pr-12 text-right bg-white/70 border-gray-200 focus:border-red-500 focus:ring-red-500 text-lg py-3"
+                  dir="rtl"
+                />
+              </div>
 
-            {/* Sort */}
-            <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger>
-                <SelectValue placeholder="Sort by" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="name">Name</SelectItem>
-                <SelectItem value="featured">Featured First</SelectItem>
-              </SelectContent>
-            </Select>
+              {/* Results Count */}
+              <div className="text-sm text-gray-600 bg-gray-50 px-4 py-2 rounded-full font-medium">
+                {products.length} منتج
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
-            {/* Featured Toggle */}
+        {/* Products Grid/List */}
+        <div className={`${viewMode === "grid"
+          ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
+          : "space-y-4"
+          }`}>
+          {loading && products.length === 0
+            ? Array.from({ length: itemsPerPage }).map((_, i) => (
+              <div key={i} className={`transition-all duration-1000 delay-${i * 100}`}>
+                <ProductCardSkeleton />
+              </div>
+            ))
+            : products.map((product, index) => (
+              <div key={product.id} className={`transition-all duration-1000 delay-${index * 100}`}>
+                <ProductCard product={product} />
+              </div>
+            ))}
+        </div>
+
+        {/* No Results */}
+        {!loading && products.length === 0 && (
+          <div className={`text-center py-16 transition-all duration-1000 delay-300 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0'}`}>
+            <div className="bg-gradient-to-br from-red-100 to-orange-100 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6 shadow-xl">
+              <Package className="h-12 w-12 text-[#E53935]" />
+            </div>
+            <h3 className="text-2xl font-bold text-gray-900 mb-4">لم يتم العثور على منتجات</h3>
+            <p className="text-gray-600 mb-6 max-w-md mx-auto">
+              جرب تعديل معايير البحث أو التصفية
+            </p>
             <Button
-              variant={showFeaturedOnly ? "default" : "outline"}
-              onClick={() => setShowFeaturedOnly(!showFeaturedOnly)}
-              className="flex items-center gap-2"
+              onClick={() => {
+                setSearchTerm("")
+                setSelectedCategory("all")
+                setShowFeaturedOnly(false)
+              }}
+              className="bg-gradient-to-r from-[#E53935] to-[#b71c1c] hover:from-[#b71c1c] hover:to-[#E53935] text-white font-bold px-8 py-4 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg"
             >
-              <Star className="h-4 w-4" />
-              Featured Only
+              مسح الفلاتر
             </Button>
           </div>
-        </CardContent>
-      </Card>
+        )}
 
-      {/* Results Count */}
-      <div className="mb-6">
-        <p className="text-gray-600">Showing {products.length} products</p>
-      </div>
+        {/* Error State */}
+        {error && (
+          <div className={`text-center py-16 transition-all duration-1000 delay-300 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0'}`}>
+            <div className="bg-red-100 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6 shadow-xl">
+              <span className="text-4xl">❌</span>
+            </div>
+            <h3 className="text-2xl font-bold text-gray-900 mb-4">حدث خطأ</h3>
+            <p className="text-gray-600 mb-6">
+              فشل في تحميل المنتجات. يرجى المحاولة مرة أخرى.
+            </p>
+            <Button
+              onClick={() => window.location.reload()}
+              className="bg-gradient-to-r from-[#E53935] to-[#b71c1c] hover:from-[#b71c1c] hover:to-[#E53935] text-white font-bold px-8 py-4 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg"
+            >
+              إعادة المحاولة
+            </Button>
+          </div>
+        )}
 
-      {/* Products Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {loading && products.length === 0
-          ? Array.from({ length: itemsPerPage }).map((_, i) => <ProductCardSkeleton key={i} />)
-          : products.map((product) => <ProductCard key={product.id} product={product} />)}
-      </div>
+        {/* Infinite Scroll Sentinel / Loading More */}
+        {hasMore && (
+          <div ref={observerRef} className="text-center mt-12">
+            {loadingMore && (
+              <div className="flex items-center justify-center gap-3 bg-white/80 backdrop-blur-sm rounded-full px-6 py-4 shadow-lg">
+                <Loader2 className="h-6 w-6 animate-spin text-[#E53935]" />
+                <span className="text-gray-600">جاري تحميل المزيد...</span>
+              </div>
+            )}
+          </div>
+        )}
 
-      {/* No Results */}
-      {!loading && products.length === 0 && (
-        <div className="text-center py-12">
-          <Package className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">No products found</h3>
-          <p className="text-gray-600 mb-4">Try adjusting your search or filter criteria</p>
-          <Button
-            onClick={() => {
-              setSearchTerm("")
-              setSelectedCategory("all")
-              setShowFeaturedOnly(false)
-            }}
+        {/* Back to Home */}
+        <div className={`text-center mt-16 transition-all duration-1000 delay-400 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0'}`}>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-3 bg-white hover:bg-gray-50 text-[#E53935] font-bold px-8 py-4 rounded-full border-2 border-[#E53935] transition-all duration-300 transform hover:scale-105 shadow-xl"
           >
-            Clear Filters
-          </Button>
+            <ArrowLeft className="w-5 h-5" />
+            <span>العودة للرئيسية</span>
+          </Link>
         </div>
-      )}
+      </div>
 
-      {/* Infinite Scroll Sentinel / Loading More */}
-      {hasMore && (
-        <div ref={observerRef} className="text-center mt-12">
-          {loadingMore && <Loader2 className="h-8 w-8 animate-spin mx-auto" />}
-        </div>
-      )}
+      {/* Floating decorative elements */}
+      <div className="fixed top-20 left-10 w-16 h-16 bg-gradient-to-r from-[#E53935] to-[#b71c1c] rounded-full opacity-10 animate-pulse pointer-events-none"></div>
+      <div className="fixed bottom-20 right-10 w-12 h-12 bg-gradient-to-r from-[#b71c1c] to-[#E53935] rounded-full opacity-10 animate-pulse pointer-events-none" style={{ animationDelay: '1s' }}></div>
+      <div className="fixed top-1/2 left-1/4 w-8 h-8 bg-gradient-to-r from-orange-400 to-red-400 rounded-full opacity-20 animate-bounce pointer-events-none" style={{ animationDelay: '2s' }}></div>
     </div>
   )
 }

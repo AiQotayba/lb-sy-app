@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import useApi from "@/hooks/useApi"
 import { editUserSchema } from "@/lib/schemas"
+import { getErrorMessage } from "@/lib/utils"
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery } from "@tanstack/react-query"
@@ -54,6 +55,10 @@ export default function EditUserPage() {
     queryKey: ["user", userId],
     queryFn: async () => {
       const response = await api.get(`/admin/users/${userId}`)
+      if (!response.success) {
+        const errorMessage = getErrorMessage(response)
+        throw new Error(errorMessage)
+      }
       const user = response.data
       if (!user) throw new Error("لم يتم العثور على المستخدم.")
       reset({
@@ -81,14 +86,16 @@ export default function EditUserPage() {
 
       const response = await api.put(`/admin/users/${userId}`, userToUpdate)
 
-      if (response.data) {
+      if (response.success && response.data) {
         toast.success(`تم تحديث المستخدم "${data.username}" بنجاح.`)
         router.push("/dashboard/users")
       } else {
-        toast.error("حدث خطأ أثناء تحديث المستخدم.")
+        const errorMessage = getErrorMessage(response)
+        toast.error(errorMessage)
       }
     } catch (err: any) {
-      const message = err?.response?.data?.message || "حدث خطأ غير متوقع. حاول مرة أخرى."
+      const errorMessage = getErrorMessage(err)
+      toast.error(errorMessage)
 
       // توزيع الأخطاء من السيرفر على الحقول
       if (err?.response?.data?.errors) {
@@ -100,8 +107,6 @@ export default function EditUserPage() {
           })
         }
       }
-
-      toast.error(message)
     }
   }
 
@@ -117,7 +122,7 @@ export default function EditUserPage() {
     return (
       <div dir="rtl" className="min-h-[calc(100vh-100px)] flex flex-col items-center justify-center text-red-600">
         <XCircle className="h-12 w-12 mb-4" />
-        <h1 className="text-2xl font-bold">{(error as Error).message}</h1>
+        <h1 className="text-2xl font-bold">{getErrorMessage(error)}</h1>
         <Button className="mt-4" asChild>
           <Link href="/dashboard/users">العودة إلى قائمة المستخدمين</Link>
         </Button>
@@ -186,6 +191,7 @@ export default function EditUserPage() {
                 <Label htmlFor="role">الدور *</Label>
                 <Select
                   value={role}
+                  dir="rtl"
                   onValueChange={(value) => setValue("role", value as "admin" | "editor", { shouldValidate: true })}
                 >
                   <SelectTrigger id="role">
@@ -200,7 +206,7 @@ export default function EditUserPage() {
               </div>
             </div>
 
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-2 gap-2">
               <Checkbox
                 id="isActive"
                 checked={isActive}

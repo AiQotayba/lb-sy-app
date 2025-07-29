@@ -9,38 +9,102 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import useApi from "@/hooks/useApi"
+import { getErrorMessage } from "@/lib/utils"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Edit, Loader2, MoreHorizontal, Search, Shield, Trash, UserPlus, XCircle } from "lucide-react"
 import Link from "next/link"
-import { useCallback, useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
+
+interface User {
+  id: string
+  username: string
+  email: string
+  role: string
+  isActive?: boolean
+  createdAt: string
+  updatedAt: string
+  lastLogin: string
+}
+
+interface PaginationData {
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+}
+
+interface ApiResponse<T> {
+  success: boolean
+  data: T
+  message?: string
+  pagination?: PaginationData
+}
+
+type UsersResponse = ApiResponse<User[]>
 
 export default function UsersPage() {
   const { user: currentUser } = useAuth()
+  const searchInputRef = useRef<HTMLInputElement>(null)
   const [searchTerm, setSearchTerm] = useState("")
-  const [users, setUsers] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("")
   const [currentPage, setCurrentPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(1)
   const itemsPerPage = 10
   const api = useApi()
+  const queryClient = useQueryClient()
 
-  const fetchUsers = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-    const response = await api.get(`/admin/users?page=${currentPage}&limit=${itemsPerPage}&search=${searchTerm}`)
-    if (response.data) {
-      setUsers(response.data)
-      setTotalPages(response.data.totalPages || 1)
-    } else {
-      setError(response.message || "فشل تحميل المستخدمين.")
-    }
-    setLoading(false)
-  }, [currentPage, itemsPerPage, searchTerm])
-
+  // Debounce search term
   useEffect(() => {
-    fetchUsers()
-  }, [fetchUsers])
+    const timer = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm)
+      setCurrentPage(1) // Reset page when search changes
+    }, 500)
+
+    return () => clearTimeout(timer)
+  }, [searchTerm])
+
+  // Preserve focus after re-render
+  useEffect(() => {
+    if (searchInputRef.current && document.activeElement === searchInputRef.current) {
+      const cursorPosition = searchInputRef.current.selectionStart
+      setTimeout(() => {
+        if (searchInputRef.current) {
+          searchInputRef.current.focus()
+          searchInputRef.current.setSelectionRange(cursorPosition, cursorPosition)
+        }
+      }, 0)
+    }
+  })
+
+  const { data, isLoading, error } = useQuery<UsersResponse>({
+    queryKey: ["users", currentPage, debouncedSearchTerm],
+    queryFn: async (): Promise<UsersResponse> => {
+      const response = await api.get<UsersResponse>(
+        `/admin/users?page=${currentPage}&limit=${itemsPerPage}&search=${debouncedSearchTerm}`
+      )
+      if (!response.success) {
+        throw new Error(response.message || "Failed to fetch users")
+      }
+      return response as UsersResponse
+    },
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      const response = await api.delete<ApiResponse<null>>(`/admin/users/${userId}`)
+      if (!response.success) {
+        throw new Error(response.message || "Failed to delete user")
+      }
+      return response
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["users"] })
+      toast.success("تم حذف المستخدم بنجاح")
+    },
+    onError: (error: Error) => {
+      toast.error(getErrorMessage(error))
+    },
+  })
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page)
@@ -73,17 +137,11 @@ export default function UsersPage() {
         toast.error(`لا يمكن حذف المستخدم ذو المعرف ${userIdToDelete} - لا يمكنك حذف حسابك الخاص.`)
         return
       }
-      const response = await api.delete(`/admin/users/${userIdToDelete}`)
-      if (response.data) {
-        toast.success(`تم حذف المستخدم! تمت إزالة المستخدم ذو المعرف ${userIdToDelete}.`)
-        fetchUsers() // إعادة تحميل المستخدمين بعد الحذف
-      } else {
-        toast.error(`خطأ: ${response.message || "فشل حذف المستخدم. يرجى المحاولة مرة أخرى."}`)
-      }
+      deleteMutation.mutate(userIdToDelete)
     }
   }
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="min-h-[calc(100vh-100px)] flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin" />
@@ -95,13 +153,17 @@ export default function UsersPage() {
     return (
       <div className="min-h-[calc(100vh-100px)] flex flex-col items-center justify-center text-red-600">
         <XCircle className="h-12 w-12 mb-4" />
-        <h1 className="text-2xl font-bold">{error}</h1>
-        <Button className="mt-4" onClick={fetchUsers}>
+        <h1 className="text-2xl font-bold">{getErrorMessage(error)}</h1>
+        <Button className="mt-4" onClick={() => queryClient.invalidateQueries({ queryKey: ["users"] })}>
           حاول مرة أخرى
         </Button>
       </div>
     )
   }
+
+  const users: User[] = data?.data || []
+  const pagination = data?.pagination || { totalPages: 1, total: 0, page: 1 }
+  const totalPages = pagination.totalPages
 
   return (
     <div className="space-y-6">
@@ -158,19 +220,24 @@ export default function UsersPage() {
       <Card>
         <CardHeader>
           <CardTitle>إدارة المستخدمين</CardTitle>
-          <CardDescription>عرض وإدارة مستخدمي النظام وأدوارهم</CardDescription>
+          <CardDescription>
+            عرض وإدارة مستخدمي النظام وأدوارهم
+            {pagination.total > 0 && (
+              <span className="block text-sm text-muted-foreground mt-1">
+                إجمالي المستخدمين: {pagination.total} | الصفحة {pagination.page} من {pagination.totalPages}
+              </span>
+            )}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center space-x-2 mb-4">
             <div className="relative flex-1 max-w-sm">
               <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
+                ref={searchInputRef}
                 placeholder="ابحث عن المستخدمين..."
                 value={searchTerm}
-                onChange={(e) => {
-                  setSearchTerm(e.target.value)
-                  setCurrentPage(1)
-                }}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-8"
               />
             </div>
@@ -228,14 +295,14 @@ export default function UsersPage() {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                               <DropdownMenuItem asChild className="flex items-center gap-2 flex-row-reverse">
-                                <Link href={`/dashboard/users/edit/${user._id}`}>
+                                <Link href={`/dashboard/users/edit/${user.id}`}>
                                   <Edit className="h-4 w-4" />
                                   تعديل المستخدم
                                 </Link>
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 className="flex items-center gap-2 text-red-600 flex-row-reverse"
-                                onClick={() => handleDeleteUser(user._id)}
+                                onClick={() => handleDeleteUser(user.id)}
                               >
                                 <Trash className="h-4 w-4" />
                                 حذف المستخدم

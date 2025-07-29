@@ -1,124 +1,179 @@
 "use client"
-import { ArrowRight, Star } from "lucide-react";
+import { Package, Star } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
-import { Badge } from "../ui/badge";
-import { Button } from "../ui/button";
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 
 interface Product {
-    id: string;
+    _id?: string;
+    id?: string;
     name: string;
     description: string;
     category: any;
     image?: string;
+    images?: string[];
     price?: number;
     originalPrice?: number;
     isNew?: boolean;
     isFeatured?: boolean;
     rating?: number;
     inStock?: boolean;
+    updatedAt?: string;
 }
 
 export default function ProductCard({ product }: { product: Product }) {
-    const [imageError, setImageError] = useState(false); 
+    const [imageError, setImageError] = useState(false);
+    const [isHovered, setIsHovered] = useState(false);
+    const [isVisible, setIsVisible] = useState(false);
+
+    useEffect(() => {
+        setIsVisible(true);
+    }, []);
 
     const handleImageError = () => {
         setImageError(true);
     };
 
+    const formatDate = (dateString: string) => {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('ar-EG', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+        });
+    };
+
+    const isNewProduct = () => {
+        if (!product.updatedAt) return false;
+        const updateDate = new Date(product.updatedAt);
+        const now = new Date();
+        const diffDays = (now.getTime() - updateDate.getTime()) / (1000 * 3600 * 24);
+        return diffDays <= 7; // جديد إذا كان أقل من أسبوع
+    };
+
     return (
-        <Card className="group overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1 border-0 shadow-md bg-white">
-            {/* Image Container */}
-            <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
-                {/* Badges */}
-                {/* <div className="absolute top-3 left-3 z-10 flex flex-col gap-2">
-                    {product.isNew && (
-                        <Badge className="bg-green-500 hover:bg-green-600 text-white px-2 py-1 text-xs font-semibold">
-                            جديد
-                        </Badge>
-                    )}
-                </div> */}
+        <Card 
+            className={`group overflow-hidden hover:shadow-2xl transition-all duration-700 hover:-translate-y-3 border-2 border-gray-100 shadow-lg bg-white/95 backdrop-blur-sm relative cursor-pointer ${
+                isVisible ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0'
+            }`}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+        >
+            {/* Background gradient overlay */}
+            <div className="absolute inset-0 bg-gradient-to-br from-red-50/50 to-orange-50/50 opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+            
+            <Link href={`/products/${product.id}`} className="block">
+                {/* Image Container - 4x4 aspect ratio */}
+                <div className="relative aspect-[4/4] overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200"> 
+                    {/* Product Image */}
+                    <img
+                        src={!imageError && (product.image || (product.images && product.images[0])) ? (product.image || product.images![0]) : "/placeholder.svg"}
+                        alt={product.name}
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
+                        onError={handleImageError}
+                    />
 
-                {/* Product Image */}
-                <img
-                    src={!imageError && product.image ? product.image : "/placeholder.svg"}
-                    alt={product.name}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    onError={handleImageError}
-                />
-            </div>
-
-            {/* Card Content */}
-            <CardHeader className="pb-2">
-                <div className="flex items-center justify-between mb-2">
-                    <Badge
-                        variant="outline"
-                        className="text-xs px-2 py-1 bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
-                    >
-                        {product.category?.name.ar}
-                    </Badge>
-
+                    {/* Featured badge */}
                     {product.isFeatured && (
-                        <div className="flex items-center text-yellow-500">
-                            <Star className="h-3 w-3 fill-current" />
-                            <span className="text-xs ml-1 font-medium">مميز</span>
+                        <div className="absolute top-3 right-3 bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-4 py-2 rounded-full text-xs font-bold shadow-xl flex items-center gap-2 animate-pulse">
+                            <Star className="h-4 w-4 fill-current" />
+                            مميز
+                        </div>
+                    )}
+
+                    {/* New badge */}
+                    {(product.isNew || isNewProduct()) && (
+                        <div className="absolute top-3 left-3 bg-gradient-to-r from-green-400 to-emerald-500 text-white px-4 py-2 rounded-full text-xs font-bold shadow-xl animate-bounce">
+                            جديد
+                        </div>
+                    )}
+
+                    {/* Stock status */}
+                    {product.inStock === false && (
+                        <div className="absolute top-3 left-3 bg-red-500 text-white px-4 py-2 rounded-full text-xs font-bold shadow-xl">
+                            نفذت الكمية
+                        </div>
+                    )}
+
+                    {/* Discount badge */}
+                    {product.originalPrice && product.price && product.originalPrice > product.price && (
+                        <div className="absolute bottom-3 left-3 text-end bg-gradient-to-r from-red-500 to-pink-500 text-white px-4 py-2 rounded-full text-xs font-bold shadow-xl animate-pulse">
+                            -{Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}%
+                        </div>
+                    )}
+
+                    {/* Category badge on image */}
+                    {product.category && (
+                        <div className="absolute bottom-3 right-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-3 py-1 rounded-full text-xs font-bold shadow-xl flex items-center gap-1">
+                            <Package className="h-3 w-3" />
+                            {product.category.name?.ar || product.category.name}
                         </div>
                     )}
                 </div>
 
-                <CardTitle className="text-lg font-bold text-gray-900 line-clamp-2 leading-tight">
-                    {product.name}
-                </CardTitle>
-
-                <CardDescription className="text-sm text-gray-600 line-clamp-2 leading-relaxed">
-                    {product.description}
-                </CardDescription>
-
-                {/* Rating */}
-                {product.rating && (
-                    <div className="flex items-center gap-1 mt-2">
-                        {[...Array(5)].map((_, i) => (
-                            <Star
-                                key={i}
-                                className={`h-3 w-3 ${i < Math.floor(product.rating!)
-                                    ? 'text-yellow-400 fill-yellow-400'
-                                    : 'text-gray-300'
-                                    }`}
-                            />
-                        ))}
-                        <span className="text-xs text-gray-500 ml-1">({product.rating})</span>
+                {/* Card Content */}
+                <CardHeader className="pb-4 relative">
+                    <div className="flex items-center justify-between">
+                        {/* Rating */}
+                        {product.rating && (
+                            <div className="flex items-center gap-1 bg-gradient-to-r from-yellow-50 to-orange-50 px-3 py-2 rounded-full border border-yellow-200">
+                                {[...Array(5)].map((_, i) => (
+                                    <Star
+                                        key={i}
+                                        className={`h-4 w-4 ${i < Math.floor(product.rating!)
+                                            ? 'text-yellow-400 fill-yellow-400'
+                                            : 'text-gray-300'
+                                            }`}
+                                    />
+                                ))}
+                                <span className="text-xs text-gray-700 font-bold">({product.rating})</span>
+                            </div>
+                        )}
                     </div>
-                )}
-            </CardHeader>
 
-            <CardContent className="pt-0">
-                {/* Price Section */}
-                {product.price && (
-                    <div className="flex items-center gap-2 mb-4">
-                        <span className="text-xl font-bold text-red-600">
-                            ${product.price}
-                        </span>
-                        {/* {product.originalPrice && product.originalPrice > product.price && (
-                            <span className="text-sm text-gray-400 line-through">
-                                ${product.originalPrice}
-                            </span>
-                        )} */}
-                    </div>
-                )}
+                    <CardTitle className="text-xl font-bold text-gray-900 line-clamp-2 leading-tight group-hover:text-red-600 transition-colors duration-500 mb-3">
+                        {product.name}
+                    </CardTitle>
+                    {/* Update date */}
+                    {product.updatedAt && (
+                        <div className="text-xs text-gray-500 bg-gray-50 px-2 py-1 rounded-full">
+                            {formatDate(product.updatedAt)}
+                        </div>
+                    )}
 
-                {/* Action Button */}
-                <Button
-                    asChild
-                    className={`w-full font-medium transition-all duration-200  bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 shadow-md hover:shadow-lg`}
-                >
-                    <Link href={`/products/${product.id}`} className="flex items-center justify-center">
-                        عرض التفاصيل
-                        <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                    </Link>
+                    <CardDescription className="text-sm text-gray-600 line-clamp-3 leading-relaxed">
+                        {product.description}
+                    </CardDescription>
+                </CardHeader>
 
-                </Button>
-            </CardContent>
+                <CardContent className="pt-0 relative">
+                    {/* Price Section */}
+                    {product.price && (
+                        <div className="flex items-center justify-end">
+                            <div className="flex items-center gap-3 text-end">
+                                <span className="text-3xl font-bold bg-gradient-to-r from-red-600 to-orange-600 bg-clip-text text-transparent">
+                                    ${product.price}
+                                </span>
+                                {product.originalPrice && product.originalPrice > product.price && (
+                                    <span className="text-lg text-gray-500 line-through">
+                                        ${product.originalPrice}
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+                    )}
+                </CardContent>
+            </Link>
+
+            {/* Hover effect border */}
+            <div className="absolute inset-0 border-2 border-transparent group-hover:border-red-200 rounded-lg transition-all duration-700 pointer-events-none"></div>
+            
+            {/* Ripple effect */}
+            <div className="absolute inset-0 bg-gradient-to-r from-red-400/0 to-orange-400/0 group-hover:from-red-400/10 group-hover:to-orange-400/10 transition-all duration-1000 pointer-events-none"></div>
+
+            {/* Floating particles effect */}
+            <div className="absolute top-4 right-4 w-2 h-2 bg-red-400 rounded-full opacity-0 group-hover:opacity-100 animate-ping transition-opacity duration-700"></div>
+            <div className="absolute bottom-4 left-4 w-1 h-1 bg-orange-400 rounded-full opacity-0 group-hover:opacity-100 animate-ping transition-opacity duration-700" style={{ animationDelay: '0.5s' }}></div>
         </Card>
     );
 }

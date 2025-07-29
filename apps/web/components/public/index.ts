@@ -1,0 +1,10 @@
+export { default as AboutSection } from './about-section'
+export { default as CategoriesSection } from './categories-section'
+export { default as CategoryCard } from './category-card'
+export { default as ContactSection } from './contact-section'
+export { default as FeaturedProductsSection } from './featured-products-section'
+export { PublicFooter as Footer } from './footer'
+export { PublicHeader as Header } from './header'
+export { default as HeroSection } from './hero'
+export { default as HomeContent } from './home-content'
+

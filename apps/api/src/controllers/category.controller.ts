@@ -38,7 +38,7 @@ export class CategoryController {
 
   // Public: Get category by slug with products
   static getCategoryBySlug = asyncHandler(async (req: Request, res: Response) => {
-    const { id: slug } = req.params
+    const { slug } = req.params
 
     const lang = req.lang as keyof LocalizedString
 
@@ -57,28 +57,18 @@ export class CategoryController {
       Product.countDocuments({ category: category._id }),
     ])
 
-    // Localize products
-    const localizedProducts = products.map((product) => ({
-      id: product._id,
-      name: product.name[lang],
-      description: product.description[lang],
-      images: product.images,
-      createdAt: product.createdAt,
-      updatedAt: product.updatedAt,
-    }))
 
     const response = {
-      category: {
-        id: category._id,
-        name: category.name[lang],
-        slug: category.slug,
-        image: category.image,
-        createdAt: category.createdAt,
-        updatedAt: category.updatedAt,
-      },
-      products: localizedProducts,
+      category,
+      products: products.map((product) => ({
+        ...product,
+        name: product.name[lang],
+        description: product.description[lang],
+      })),
       pagination: PaginationUtil.getMetadata(page, limit, productTotal),
     }
+    console.log(products);
+
 
     ApiResponseUtil.success(res, response, "Category with products retrieved successfully")
   })

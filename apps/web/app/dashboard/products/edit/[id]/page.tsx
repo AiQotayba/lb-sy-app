@@ -3,6 +3,7 @@
 import { ProductForm } from "@/components/form/product-form"
 import { Button } from "@/components/ui/button"
 import useApi from "@/hooks/useApi"
+import type { productSchema } from "@/lib/schemas"
 import { getErrorMessage } from "@/lib/utils"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { ArrowLeft, Loader2, XCircle } from "lucide-react"
@@ -10,7 +11,6 @@ import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { toast } from "sonner"
 import type { z } from "zod"
-import type { productSchema } from "@/lib/schemas"
 
 type ProductFormValues = z.infer<typeof productSchema>
 
@@ -98,14 +98,7 @@ export default function EditProductPage() {
       </div>
 
       <ProductForm
-        initialData={{
-          name: product.name,
-          description: product.description,
-          category: product.category.id,
-          images: product.images,
-          certifications: product.certifications,
-          price: product.price,
-        }}
+        initialData={product as ProductFormValues}
         categories={categories || []}
         isLoadingCategories={isLoadingCategories}
         onSubmit={async (data) => {

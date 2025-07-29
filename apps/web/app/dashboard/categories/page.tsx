@@ -8,25 +8,98 @@ import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import useApi from "@/hooks/useApi"
 import { getErrorMessage } from "@/lib/utils"
-import { useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Edit, Eye, Loader2, MoreHorizontal, Plus, Search, Trash, XCircle } from "lucide-react"
 import Link from "next/link"
-import { useState } from "react"
-import toast from "react-hot-toast"
+import { useEffect, useRef, useState } from "react"
+import { toast } from "sonner"
+
+interface Category {
+  id: string
+  name: string
+  slug: string
+  image?: string
+  productCount: number
+  createdAt: string
+  updatedAt: string
+}
+
+interface PaginationData {
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+}
+
+interface ApiResponse<T> {
+  success: boolean
+  data: T
+  message?: string
+  pagination?: PaginationData
+}
+
+type CategoriesResponse = ApiResponse<Category[]>
 
 export default function CategoriesPage() {
-  const [error, setError] = useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("")
   const [currentPage, setCurrentPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(1)
   const itemsPerPage = 10
   const api = useApi()
-  const { data: categories, isLoading, error: categoriesError, refetch } = useQuery({
-    queryKey: ['categories'],
-    queryFn: async () => {
-      const response = await api.get(`/public/categories?page=${currentPage}&limit=${itemsPerPage}&lang=ar${searchTerm ? `&search=${searchTerm}` : ''}`)
-      return response.data
+  const queryClient = useQueryClient()
+  const searchInputRef = useRef<HTMLInputElement>(null)
+
+  // Debounce search term
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm)
+      setCurrentPage(1) // Reset page when search changes
+    }, 500)
+
+    return () => clearTimeout(timer)
+  }, [searchTerm])
+
+  // Preserve focus after re-render
+  useEffect(() => {
+    if (searchInputRef.current && document.activeElement === searchInputRef.current) {
+      const cursorPosition = searchInputRef.current.selectionStart
+      setTimeout(() => {
+        if (searchInputRef.current) {
+          searchInputRef.current.focus()
+          searchInputRef.current.setSelectionRange(cursorPosition, cursorPosition)
+        }
+      }, 0)
     }
+  })
+
+  const { data, isLoading, error } = useQuery<CategoriesResponse>({
+    queryKey: ["categories", currentPage, debouncedSearchTerm],
+    queryFn: async (): Promise<CategoriesResponse> => {
+      const response = await api.get<CategoriesResponse>(
+        `/public/categories?page=${currentPage}&limit=${itemsPerPage}&lang=ar${debouncedSearchTerm ? `&search=${debouncedSearchTerm}` : ''}`
+      )
+      if (!response.success) {
+        throw new Error(response.message || "Failed to fetch categories")
+      }
+      return response as CategoriesResponse
+    },
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: async (categoryId: string) => {
+      const response = await api.delete<ApiResponse<null>>(`/admin/categories/${categoryId}`)
+      if (!response.success) {
+        throw new Error(response.message || "Failed to delete category")
+      }
+      return response
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["categories"] })
+      toast.success("تم حذف الفئة بنجاح")
+    },
+    onError: (error: Error) => {
+      toast.error(getErrorMessage(error))
+    },
   })
 
   const handlePageChange = (page: number) => {
@@ -35,18 +108,16 @@ export default function CategoriesPage() {
 
   const handleDeleteCategory = async (categoryId: string) => {
     if (window.confirm("هل أنت متأكد من حذف هذه الفئة؟")) {
-      try {
-        const response = await api.delete(`/api/categories/${categoryId}`)
-        if (response.success) {
-          toast.success(`تم حذف الفئة بنجاح.`)
-          refetch()
-        } else {
-          toast.error(getErrorMessage(response) || "فشل حذف الفئة. الرجاء المحاولة مرة أخرى.")
-        }
-      } catch (err) {
-        toast.error(getErrorMessage(err) || "حدث خطأ أثناء حذف الفئة.")
-      }
+      deleteMutation.mutate(categoryId)
     }
+  }
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString("ar-EG", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    })
   }
 
   if (isLoading) {
@@ -61,13 +132,17 @@ export default function CategoriesPage() {
     return (
       <div className="min-h-[calc(100vh-100px)] flex flex-col items-center justify-center text-red-600">
         <XCircle className="h-12 w-12 mb-4" />
-        <h1 className="text-2xl font-bold">{error}</h1>
-        <Button type="button" className="mt-4" onClick={() => refetch()}>
+        <h1 className="text-2xl font-bold">{getErrorMessage(error)}</h1>
+        <Button className="mt-4" onClick={() => queryClient.invalidateQueries({ queryKey: ["categories"] })}>
           حاول مرة أخرى
         </Button>
       </div>
     )
   }
+
+  const categories: Category[] = data?.data || []
+  const pagination = data?.pagination || { totalPages: 1, total: 0, page: 1 }
+  const totalPages = pagination.totalPages
 
   return (
     <div className="space-y-6">
@@ -87,7 +162,14 @@ export default function CategoriesPage() {
       <Card>
         <CardHeader>
           <CardTitle>قائمة الفئات</CardTitle>
-          <CardDescription>عرض وإدارة جميع الفئات في الكتالوج الخاص بك</CardDescription>
+          <CardDescription>
+            عرض وإدارة جميع الفئات في الكتالوج الخاص بك
+            {pagination.total > 0 && (
+              <span className="block text-sm text-muted-foreground mt-1">
+                إجمالي الفئات: {pagination.total} | الصفحة {pagination.page} من {pagination.totalPages}
+              </span>
+            )}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center space-x-2 mb-4">
@@ -98,8 +180,8 @@ export default function CategoriesPage() {
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value)
-                  setCurrentPage(1)
                 }}
+                ref={searchInputRef}
                 className="pl-8"
               />
             </div>
@@ -112,22 +194,24 @@ export default function CategoriesPage() {
                   <TableHead>اسم الفئة</TableHead>
                   <TableHead>الرابط</TableHead>
                   <TableHead>المنتجات</TableHead>
+                  <TableHead>تاريخ الإنشاء</TableHead>
                   <TableHead className="text-right">الإجراءات</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {categories.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center py-8 text-gray-500">
+                    <TableCell colSpan={5} className="text-center py-8 text-gray-500">
                       لم يتم العثور على فئات.
                     </TableCell>
                   </TableRow>
                 ) : (
-                  categories.map((category: any) => (
+                  categories.map((category: Category) => (
                     <TableRow key={category.id}>
-                      <TableCell className="font-medium">{category.name as unknown as string}</TableCell>
+                      <TableCell className="font-medium">{category.name}</TableCell>
                       <TableCell className="font-mono text-sm">{category.slug}</TableCell>
                       <TableCell>{category.productCount}</TableCell>
+                      <TableCell>{formatDate(category.createdAt)}</TableCell>
                       <TableCell className="text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>

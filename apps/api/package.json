@@ -12,11 +12,15 @@
     "seed": "turbo run seed",
     "clean": "turbo run clean",
     "dev:api": "nodemon src/server.ts",
+    "stop:api": "Stop-Process -Id (Get-NetTCPConnection -LocalPort 4000).OwningProcess -Force",
     "build:api": "tsc",
     "start:api": "node dist/server.js",
     "test:api": "jest",
     "lint:api": "eslint src/**/*.ts",
-    "seed:api": "ts-node src/scripts/seed.ts",
+    "seed:api": "ts-node -r tsconfig-paths/register src/scripts/seed.ts",
+    "seed:categories": "ts-node -r tsconfig-paths/register src/scripts/category-seeder.ts",
+    "seed:comprehensive": "ts-node -r tsconfig-paths/register src/scripts/comprehensive-seeder.ts",
+    "seed:clear": "ts-node -r tsconfig-paths/register src/scripts/comprehensive-seeder.ts clear",
     "clean:api": "rimraf dist node_modules .turbo"
   },
   "dependencies": {

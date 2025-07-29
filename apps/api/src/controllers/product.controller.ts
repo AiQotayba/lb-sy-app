@@ -63,7 +63,7 @@ export class ProductController {
       throw new ValidationError("Invalid product ID format")
     }
 
-    const product = await Product.findById(id)
+    const product = await Product.findOne({ _id: id }).select("-__v -updatedAt")
       .populate("category", `name slug image description `)
       .lean()
     console.log("Retrieved product:", product);
@@ -72,19 +72,8 @@ export class ProductController {
       throw new NotFoundError("Product")
     }
 
-    // Localize product content
-    const localizedProduct = {
-      id: product._id,
-      name: product.name[lang],
-      description: product.description[lang],
-      category: product.category,
-      images: product.images,
-      price: product.price,
-      createdAt: product.createdAt,
-      updatedAt: product.updatedAt,
-    }
 
-    ApiResponseUtil.success(res, localizedProduct, "Product retrieved successfully")
+    ApiResponseUtil.success(res, product, "Product retrieved successfully")
   })
 
   // Admin: Create new product

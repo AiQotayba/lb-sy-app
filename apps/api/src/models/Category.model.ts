@@ -41,8 +41,17 @@ const CategorySchema = new Schema<ICategory>(
     image: {
       type: String,
       validate: {
-        validator: (v: string) => !v || /^https?:\/\/.+\.(jpg|jpeg|png|webp|gif)$/i.test(v),
-        message: "Image must be a valid URL ending with jpg, jpeg, png, webp, or gif",
+        validator: (v: string) => {
+          if (!v) return true // Allow empty values
+          // Check if it's a valid URL
+          try {
+            new URL(v)
+            return true
+          } catch {
+            return false
+          }
+        },
+        message: "Image must be a valid URL",
       },
     },
     products: [

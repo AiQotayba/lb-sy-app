@@ -14,9 +14,9 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
   const pages = Array.from({ length: totalPages }, (_, i) => i + 1)
 
   return (
-    <div className="flex items-center justify-center space-x-2 py-4">
-      <Button variant="outline" size="icon" onClick={() => onPageChange(currentPage - 1)} disabled={currentPage === 1}>
-        <ChevronLeft className="h-4 w-4" />
+    <div className="flex flex-row-reverse items-center justify-center space-x-2 py-4" dir="ltr">
+      <Button variant="outline" size="icon" className="mx-2" onClick={() => onPageChange(currentPage - 1)} disabled={currentPage === 1}>
+        <ChevronRight className="h-4 w-4" />
       </Button>
       {pages.map((page) => (
         <Button key={page} variant={currentPage === page ? "default" : "outline"} onClick={() => onPageChange(page)}>
@@ -29,7 +29,7 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
       >
-        <ChevronRight className="h-4 w-4" />
+        <ChevronLeft className="h-4 w-4" />
       </Button>
     </div>
   )

@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { productSchema } from "@/lib/schemas"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2, Save } from "lucide-react"
+import { useEffect } from "react"
 import { Controller, useForm } from "react-hook-form"
 import type { z } from "zod"
 
@@ -41,23 +42,32 @@ export function ProductForm({
     submitButtonText,
     loadingButtonText,
 }: ProductFormProps) {
+    console.log(initialData)
     const {
         register,
         handleSubmit,
         setValue,
         watch,
         control,
+        reset,
         formState: { errors, isSubmitting },
     } = useForm<ProductFormValues>({
         resolver: zodResolver(productSchema),
-        defaultValues: initialData || {
-            name: { en: "", ar: "" },
-            description: { en: "", ar: "" },
-            category: "",
+        defaultValues: {
+            name: { en: initialData?.name?.en || "", ar: initialData?.name?.ar || "" },
+            description: { en: initialData?.description?.en || "", ar: initialData?.description?.ar || "" },
+            category: initialData?.category || "",
             images: [],
             price: 0,
         },
     })
+
+    // تحميل initialData عند تغييرها
+    useEffect(() => {
+        if (initialData) {
+            reset(initialData)
+        }
+    }, [initialData, reset])
 
     const images = watch("images")
     const category = watch("category")
