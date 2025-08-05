@@ -34,17 +34,54 @@ export const createApp = (): Application => {
   )
 
   // CORS configuration
-  const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(",") || ["http://localhost:3000","https://lb-sy.com"]
+  const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(",") || [
+    "http://localhost:3000",
+    "https://lb-sy.com",
+    "https://www.lb-sy.com",
+    "https://lb-sy.com",
+    "http://104.28.244.147:3000",
+  ]
   app.use(
     cors({
       origin: (origin, callback) => {
         // Allow requests with no origin (mobile apps, Postman, etc.)
         if (!origin) return callback(null, true)
 
+        // In development, allow all origins
+        if (process.env.NODE_ENV === "development") {
+          return callback(null, true)
+        }
+
+        // In production, be more flexible with origins
         if (allowedOrigins.includes(origin)) {
           callback(null, true)
         } else {
-          callback(new Error("Not allowed by CORS"))
+          // Allow common production domains and subdomains
+          const isAllowed = allowedOrigins.some(allowedOrigin => {
+            // Check exact match
+            if (allowedOrigin === origin) return true
+            
+            // Check if origin matches a wildcard pattern
+            if (allowedOrigin.startsWith("*.")) {
+              const domain = allowedOrigin.substring(2)
+              return origin.endsWith(domain)
+            }
+            
+            // Check if origin is a subdomain of allowed origin
+            if (origin.endsWith(allowedOrigin.replace(/^https?:\/\//, ""))) {
+              return true
+            }
+            
+            return false
+          })
+          
+          if (isAllowed) {
+            callback(null, true)
+          } else {
+            // Log the blocked origin for debugging
+            logger.warn(`CORS blocked origin: ${origin}`)
+            callback(new Error("Not allowed by CORS"))
+          }
         }
       },
       credentials: true,
