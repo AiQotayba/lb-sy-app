@@ -38,8 +38,8 @@ export const createApp = (): Application => {
     "http://localhost:3000",
     "https://lb-sy.com",
     "https://www.lb-sy.com",
-    "https://lb-sy.com",
     "http://104.28.244.147:3000",
+    "http://148.230.118.197:3000",
   ]
   app.use(
     cors({
@@ -74,6 +74,16 @@ export const createApp = (): Application => {
             
             return false
           })
+          
+          // Additional check for IP-based origins in production
+          if (!isAllowed && process.env.NODE_ENV === "production") {
+            // Allow IP-based origins on port 3000 for production
+            const ipPattern = /^http:\/\/\d+\.\d+\.\d+\.\d+:3000$/
+            if (ipPattern.test(origin)) {
+              logger.info(`Allowing IP-based origin: ${origin}`)
+              return callback(null, true)
+            }
+          }
           
           if (isAllowed) {
             callback(null, true)
