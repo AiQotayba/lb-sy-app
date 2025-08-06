@@ -7,8 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui
 interface Product {
     _id?: string;
     id?: string;
-    name: string;
-    description: string;
+    name: string | { en: string; ar: string };
+    description: string | { en: string; ar: string };
     category: any;
     image?: string;
     images?: string[];
@@ -29,6 +29,13 @@ export default function ProductCard({ product }: { product: Product }) {
     useEffect(() => {
         setIsVisible(true);
     }, []);
+
+    // Helper function to get localized text
+    const getLocalizedText = (text: string | { en: string; ar: string } | undefined, fallback = '') => {
+        if (!text) return fallback;
+        if (typeof text === 'string') return text;
+        return text.ar || text.en || fallback;
+    };
 
     const handleImageError = () => {
         setImageError(true);
@@ -68,7 +75,7 @@ export default function ProductCard({ product }: { product: Product }) {
                     {/* Product Image */}
                     <img
                         src={!imageError && (product.image || (product.images && product.images[0])) ? (product.image || product.images![0]) : "/placeholder.svg"}
-                        alt={product.name}
+                        alt={getLocalizedText(product.name)}
                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
                         onError={handleImageError}
                     />
@@ -106,7 +113,7 @@ export default function ProductCard({ product }: { product: Product }) {
                     {product.category && (
                         <div className="absolute bottom-3 right-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-3 py-1 rounded-full text-xs font-bold shadow-xl flex items-center gap-1">
                             <Package className="h-3 w-3" />
-                            {product.category.name?.ar || product.category.name}
+                            {getLocalizedText(product.category.name)}
                         </div>
                     )}
                 </div>
@@ -132,7 +139,7 @@ export default function ProductCard({ product }: { product: Product }) {
                     </div>
 
                     <CardTitle className="text-xl font-bold text-gray-900 line-clamp-2 leading-tight group-hover:text-red-600 transition-colors duration-500 mb-3">
-                        {product.name}
+                        {getLocalizedText(product.name)}
                     </CardTitle>
                     {/* Update date */}
                     {product.updatedAt && (
@@ -142,7 +149,7 @@ export default function ProductCard({ product }: { product: Product }) {
                     )}
 
                     <CardDescription className="text-sm text-gray-600 line-clamp-3 leading-relaxed">
-                        {product.description}
+                        {getLocalizedText(product.description)}
                     </CardDescription>
                 </CardHeader>
 
