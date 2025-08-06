@@ -8,7 +8,7 @@ import { UserController } from "@/controllers/user.controller"
 import { authenticateToken, requireAdmin, requireAdminOrEditor } from "@/middlewares/auth.middleware"
 import { authRateLimit, uploadRateLimit } from "@/middlewares/rateLimiter.middleware"
 import { mongoIdSchema, paginationSchema, validateRequest } from "@/middlewares/validation.middleware"
-import { LoginRequestSchema, RefreshTokenRequestSchema, SignUpRequestSchema } from "@/types/dto/request/auth.dto"
+import { LoginRequestSchema, RefreshTokenRequestSchema } from "@/types/dto/request/auth.dto"
 import { UpdateCategoryRequestSchema } from "@/types/dto/request/category.dto"
 import { UpdateProductRequestSchema } from "@/types/dto/request/product.dto"
 import { Router } from "express"
@@ -42,9 +42,9 @@ router.post("/auth/login",
  * @access  Public
  * @body    { username, password, email, etc. } // Adjust as needed
  */
-router.post("/auth/signup", 
-  // authRateLimit, 
-  validateRequest({ body: SignUpRequestSchema }), AuthController.signup)
+// router.post("/auth/signup", 
+//   // authRateLimit, 
+//   validateRequest({ body: SignUpRequestSchema }), AuthController.signup)
 
 router.post(
   "/auth/refresh",
