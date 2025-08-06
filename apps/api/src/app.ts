@@ -43,57 +43,7 @@ export const createApp = (): Application => {
   ]
   app.use(
     cors({
-      origin: (origin, callback) => {
-        // Allow requests with no origin (mobile apps, Postman, etc.)
-        if (!origin) return callback(null, true)
-
-        // In development, allow all origins
-        if (process.env.NODE_ENV === "development") {
-          return callback(null, true)
-        }
-
-        // In production, be more flexible with origins
-        if (allowedOrigins.includes(origin)) {
-          callback(null, true)
-        } else {
-          // Allow common production domains and subdomains
-          const isAllowed = allowedOrigins.some(allowedOrigin => {
-            // Check exact match
-            if (allowedOrigin === origin) return true
-            
-            // Check if origin matches a wildcard pattern
-            if (allowedOrigin.startsWith("*.")) {
-              const domain = allowedOrigin.substring(2)
-              return origin.endsWith(domain)
-            }
-            
-            // Check if origin is a subdomain of allowed origin
-            if (origin.endsWith(allowedOrigin.replace(/^https?:\/\//, ""))) {
-              return true
-            }
-            
-            return false
-          })
-          
-          // Additional check for IP-based origins in production
-          if (!isAllowed && process.env.NODE_ENV === "production") {
-            // Allow IP-based origins on port 3000 for production
-            const ipPattern = /^http:\/\/\d+\.\d+\.\d+\.\d+:3000$/
-            if (ipPattern.test(origin)) {
-              logger.info(`Allowing IP-based origin: ${origin}`)
-              return callback(null, true)
-            }
-          }
-          
-          if (isAllowed) {
-            callback(null, true)
-          } else {
-            // Log the blocked origin for debugging
-            logger.warn(`CORS blocked origin: ${origin}`)
-            callback(new Error("Not allowed by CORS"))
-          }
-        }
-      },
+      origin: true, // Allow all origins
       credentials: true,
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
       allowedHeaders: ["Content-Type", "Authorization", "Accept-Language"],
