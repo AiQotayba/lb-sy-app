@@ -4,8 +4,8 @@ import { persistor, store } from "@/store"
 import { Provider } from "react-redux"
 import { PersistGate } from "redux-persist/integration/react"
 import { Toaster } from "sonner"
-import { AuthProvider } from "./providers/auth-provider"
-import QueryProvider from "./providers/query-provider"
+import { AuthProvider } from "../components/providers/auth-provider"
+import QueryProvider from "../components/providers/query-provider"
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (

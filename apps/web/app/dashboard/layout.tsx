@@ -2,9 +2,9 @@
 
 import type React from "react"
 
-import { useAuth } from "@/app/providers/auth-provider"
 import { DashboardHeader } from "@/components/dashboard/header"
 import { DashboardSidebar } from "@/components/dashboard/sidebar"
+import { useAuth } from "@/components/providers/auth-provider"
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Loader2 } from "lucide-react"
 import { useRouter } from "next/navigation"

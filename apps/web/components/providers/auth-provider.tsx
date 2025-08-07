@@ -149,7 +149,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem("user", JSON.stringify(data.user))
       const body = { user: data.user, token: data.tokens.accessToken }
       dispatch(setCredentials(body))
-      toast.success("Login successful")
+      toast.success("تم تسجيل الدخول بنجاح")
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Login failed")
       throw error

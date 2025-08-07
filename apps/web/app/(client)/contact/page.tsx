@@ -54,6 +54,7 @@ export default function ContactPage() {
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [isVisible, setIsVisible] = useState(false)
 
+
   useEffect(() => {
     setIsVisible(true)
   }, [])
@@ -64,6 +65,7 @@ export default function ContactPage() {
     formState: { errors, isDirty },
     reset,
     watch,
+    setValue,
   } = useForm<ContactFormData>({
     resolver: zodResolver(contactFormSchema),
     defaultValues: {
@@ -80,30 +82,34 @@ export default function ContactPage() {
 
   const onSubmit = async (data: ContactFormData) => {
     setIsSubmitting(true)
-
     try {
+      const requestBody = {
+        ...data,
+        language: "ar", // Arabic language
+        status: "New", // Default status for new contacts
+      }
+
       const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_API}/public/contact`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          ...data,
-          language: "ar", // Arabic language
-          status: "New", // Default status for new contacts
-        }),
+        body: JSON.stringify(requestBody),
       })
 
       const result: ApiResponse = await response.json()
 
+
       if (!response.ok || !result.success) {
-        throw new Error(result.message || "فشل في إرسال الرسالة")
+        const errorMessage = result.message || "فشل في إرسال الرسالة"
+        throw new Error(errorMessage)
       }
 
       setIsSubmitted(true)
       toast.success("تم إرسال الرسالة بنجاح! سنتواصل معك خلال 24 ساعة.")
     } catch (error) {
-      toast.error(`خطأ: ${error instanceof Error ? error.message : "فشل في إرسال الرسالة. يرجى المحاولة مرة أخرى."}`)
+      const errorMessage = error instanceof Error ? error.message : "فشل في إرسال الرسالة. يرجى المحاولة مرة أخرى."
+      toast.error(`خطأ: ${errorMessage}`)
     } finally {
       setIsSubmitting(false)
     }
@@ -325,13 +331,9 @@ export default function ContactPage() {
                       id="gdprConsent"
                       checked={gdprConsent}
                       onCheckedChange={(checked) => {
-                        const event = {
-                          target: {
-                            name: "gdprConsent",
-                            checked: checked === true,
-                          },
-                        } as React.ChangeEvent<HTMLInputElement>
-                        register("gdprConsent").onChange(event)
+                        // Update the form value directly
+                        const value = checked === true
+                        setValue("gdprConsent", value, { shouldValidate: true })
                       }}
                       className="mt-1"
                       aria-invalid={!!errors.gdprConsent}

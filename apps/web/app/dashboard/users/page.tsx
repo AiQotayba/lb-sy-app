@@ -1,6 +1,6 @@
 "use client"
 
-import { useAuth } from "@/app/providers/auth-provider"
+import { useAuth } from "@/components/providers/auth-provider"
 import { Pagination } from "@/components/shared/pagination"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -17,7 +17,8 @@ import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
 interface User {
-  id: string
+  id?: string
+  _id?: string
   username: string
   email: string
   role: string
@@ -44,7 +45,7 @@ interface ApiResponse<T> {
 type UsersResponse = ApiResponse<User[]>
 
 export default function UsersPage() {
-  const { user: currentUser } = useAuth()
+  const { user } = useAuth()
   const searchInputRef = useRef<HTMLInputElement>(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("")
@@ -113,7 +114,7 @@ export default function UsersPage() {
   const getRoleBadge = (role: string) => {
     return role === "admin" ? (
       <Badge className="bg-red-500 text-white">
-        <Shield className="h-3 w-3 mr-1" />
+        <Shield className="h-3 w-3 ml-1" />
         مشرف
       </Badge>
     ) : (
@@ -133,7 +134,7 @@ export default function UsersPage() {
 
   const handleDeleteUser = async (userIdToDelete: string) => {
     if (window.confirm("هل أنت متأكد أنك تريد حذف هذا المستخدم؟")) {
-      if (userIdToDelete === currentUser?.id) {
+      if (userIdToDelete === user?.id) {
         toast.error(`لا يمكن حذف المستخدم ذو المعرف ${userIdToDelete} - لا يمكنك حذف حسابك الخاص.`)
         return
       }
@@ -172,7 +173,7 @@ export default function UsersPage() {
           <h1 className="text-3xl font-bold text-gray-900">المستخدمون</h1>
           <p className="mt-2 text-gray-600">إدارة مستخدمي النظام وأذوناتهم</p>
         </div>
-        {currentUser?.role === "admin" && (
+        {user?.role === "admin" && (
           <Button asChild className="flex items-center gap-2">
             <Link href="/dashboard/users/create">
               <UserPlus className="h-4 w-4" />
@@ -265,14 +266,9 @@ export default function UsersPage() {
                   </TableRow>
                 ) : (
                   users.map((user) => (
-                    <TableRow key={user.id}>
+                    <TableRow key={user._id || user.id || `${user.email}-${user.username}`}>
                       <TableCell className="font-medium">
                         {user.username}
-                        {user.id === currentUser?.id && (
-                          <Badge variant="outline" className="ml-2 text-xs">
-                            أنت
-                          </Badge>
-                        )}
                       </TableCell>
                       <TableCell>{user.email}</TableCell>
                       <TableCell>{getRoleBadge(user.role)}</TableCell>
@@ -286,7 +282,7 @@ export default function UsersPage() {
                       <TableCell className="text-sm">{formatDate(user.lastLogin)}</TableCell>
                       <TableCell className="text-sm">{formatDate(user.createdAt)}</TableCell>
                       <TableCell className="text-right">
-                        {currentUser?.role === "admin" && user.id !== currentUser?.id && (
+                        {user?.role === "admin" && user.id !== user?.id && (
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" className="h-8 w-8 p-0">
@@ -295,14 +291,14 @@ export default function UsersPage() {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                               <DropdownMenuItem asChild className="flex items-center gap-2 flex-row-reverse">
-                                <Link href={`/dashboard/users/edit/${user.id}`}>
+                                <Link href={`/dashboard/users/edit/${user._id}`}>
                                   <Edit className="h-4 w-4" />
                                   تعديل المستخدم
                                 </Link>
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 className="flex items-center gap-2 text-red-600 flex-row-reverse"
-                                onClick={() => handleDeleteUser(user.id)}
+                                onClick={() => handleDeleteUser(user._id || "")}
                               >
                                 <Trash className="h-4 w-4" />
                                 حذف المستخدم

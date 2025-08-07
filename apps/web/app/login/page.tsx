@@ -1,6 +1,6 @@
 "use client"
 
-import { useAuth } from "@/app/providers/auth-provider"
+import { useAuth } from "@/components/providers/auth-provider"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -40,7 +40,6 @@ export default function LoginPage() {
   const onSubmit = async (data: LoginFormData) => {
     try {
       await login(data.username, data.password)
-      toast.success("Login successful")
       router.push("/dashboard")
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Login failed")

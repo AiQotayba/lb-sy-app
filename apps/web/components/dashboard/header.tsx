@@ -1,6 +1,6 @@
 "use client"
 
-import { useAuth } from "@/app/providers/auth-provider"
+import { useAuth } from "@/components/providers/auth-provider"
 import { Button } from "@/components/ui/button"
 import { LogOut, Menu } from "lucide-react"
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"

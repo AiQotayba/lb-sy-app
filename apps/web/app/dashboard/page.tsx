@@ -1,6 +1,6 @@
 "use client"
 
-import { useAuth } from "@/app/providers/auth-provider";
+import { useAuth } from "@/components/providers/auth-provider";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import useApi from "@/hooks/useApi";
 import { useQuery } from '@tanstack/react-query';

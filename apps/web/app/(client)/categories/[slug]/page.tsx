@@ -54,7 +54,7 @@ export default function CategoryDetailPage() {
   const categorySlug = params.slug as string
   const [searchTerm, setSearchTerm] = useState("")
   const [currentPage, setCurrentPage] = useState(1)
-  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("") 
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("")
   const itemsPerPage = 12
 
   // Debounce search term
@@ -173,7 +173,7 @@ export default function CategoryDetailPage() {
                   )}
                 </div>
               </div>
- 
+
 
               {/* Search Section */}
               <div className="bg-gradient-to-r from-[#E53935]/5 to-[#b71c1c]/5 rounded-xl p-4 border border-[#E53935]/10">
@@ -219,9 +219,9 @@ export default function CategoryDetailPage() {
               </Card>
             ))
           ) : (
-            products.map((product) => (
-              <ProductCard key={product._id} product={product} />
-            ))
+            products
+              .map((product) => ({ ...product, id: product?._id }))
+              .map((product) => <ProductCard key={product._id} product={product} />)
           )}
         </div>
 
