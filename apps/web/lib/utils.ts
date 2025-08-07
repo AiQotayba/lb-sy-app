@@ -1,8 +1,35 @@
 import { type ClassValue, clsx } from "clsx"
+import { toast } from "sonner"
 import { twMerge } from "tailwind-merge"
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
+}
+
+// Safe toast function that ensures only strings are passed
+export function safeToast(type: 'success' | 'error' | 'warning' | 'info', message: any) {
+  let safeMessage: string
+  
+  if (typeof message === 'string') {
+    safeMessage = message
+  } else if (message instanceof Error) {
+    safeMessage = message.message
+  } else if (message && typeof message === 'object') {
+    // Handle API error objects
+    if (message.error && typeof message.error === 'object') {
+      safeMessage = message.error.message || message.error.code || 'حدث خطأ في الخادم'
+    } else if (message.message && typeof message.message === 'string') {
+      safeMessage = message.message
+    } else if (message.message && typeof message.message === 'object') {
+      safeMessage = message.message.message || message.message.code || 'حدث خطأ في الخادم'
+    } else {
+      safeMessage = 'حدث خطأ غير متوقع'
+    }
+  } else {
+    safeMessage = 'حدث خطأ غير متوقع'
+  }
+  
+  toast[type](safeMessage)
 }
 
 export function getErrorMessage(error: any): string {

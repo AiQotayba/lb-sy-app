@@ -9,12 +9,11 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import useApi from "@/hooks/useApi"
-import { getErrorMessage } from "@/lib/utils"
+import { getErrorMessage, safeToast } from "@/lib/utils"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Edit, Loader2, MoreHorizontal, Search, Shield, Trash, UserPlus, XCircle } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
-import { toast } from "sonner"
 
 interface User {
   id?: string
@@ -100,10 +99,10 @@ export default function UsersPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["users"] })
-      toast.success("تم حذف المستخدم بنجاح")
+      safeToast('success', "تم حذف المستخدم بنجاح")
     },
     onError: (error: Error) => {
-      toast.error(getErrorMessage(error))
+      safeToast('error', getErrorMessage(error))
     },
   })
 
@@ -135,7 +134,7 @@ export default function UsersPage() {
   const handleDeleteUser = async (userIdToDelete: string) => {
     if (window.confirm("هل أنت متأكد أنك تريد حذف هذا المستخدم؟")) {
       if (userIdToDelete === user?.id) {
-        toast.error(`لا يمكن حذف المستخدم ذو المعرف ${userIdToDelete} - لا يمكنك حذف حسابك الخاص.`)
+        safeToast('error', `لا يمكن حذف المستخدم ذو المعرف ${userIdToDelete} - لا يمكنك حذف حسابك الخاص.`)
         return
       }
       deleteMutation.mutate(userIdToDelete)

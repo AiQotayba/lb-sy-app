@@ -1,16 +1,15 @@
 "use client"
 
+import { CategoryForm } from "@/components/form/category-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { CategoryForm } from "@/components/form/category-form";
 import useApi from "@/hooks/useApi";
-import { getErrorMessage } from "@/lib/utils";
+import { categorySchema } from "@/lib/schemas";
+import { getErrorMessage, safeToast } from "@/lib/utils";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 import type { z } from "zod";
-import { categorySchema } from "@/lib/schemas";
 
 type CategoryFormValues = z.infer<typeof categorySchema>
 
@@ -23,13 +22,13 @@ export default function CreateCategoryPage() {
       const response: any = await api.post("/admin/categories", data)
 
       if (!response.success) {
-        toast.error(getErrorMessage(response.error) || "فشل إنشاء الفئة. الرجاء المحاولة مرة أخرى.")
+        safeToast('error', getErrorMessage(response.error) || "فشل إنشاء الفئة. الرجاء المحاولة مرة أخرى.")
       } else {
-        toast.success("تم إنشاء الفئة بنجاح")
+        safeToast('success', "تم إنشاء الفئة بنجاح")
         router.push("/dashboard/categories")
       }
     } catch (error) {
-      toast.error(getErrorMessage(error) || "حدث خطأ غير متوقع. الرجاء المحاولة مرة أخرى.")
+      safeToast('error', getErrorMessage(error) || "حدث خطأ غير متوقع. الرجاء المحاولة مرة أخرى.")
     }
   }
 

@@ -9,11 +9,11 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { PhoneInput } from "@/components/ui/phone-input"
 import { Textarea } from "@/components/ui/textarea"
+import { safeToast } from "@/lib/utils"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Building, CheckCircle, Mail, MapPin, MessageSquare, Phone, Send } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
-import { toast } from "sonner"
 import * as z from "zod"
 
 const contactFormSchema = z.object({
@@ -106,10 +106,9 @@ export default function ContactPage() {
       }
 
       setIsSubmitted(true)
-      toast.success("تم إرسال الرسالة بنجاح! سنتواصل معك خلال 24 ساعة.")
+      safeToast('success', "تم إرسال الرسالة بنجاح! سنتواصل معك خلال 24 ساعة.")
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "فشل في إرسال الرسالة. يرجى المحاولة مرة أخرى."
-      toast.error(`خطأ: ${errorMessage}`)
+      safeToast('error', `خطأ: ${error instanceof Error ? error.message : "فشل في إرسال الرسالة. يرجى المحاولة مرة أخرى."}`)
     } finally {
       setIsSubmitting(false)
     }
@@ -267,7 +266,9 @@ export default function ContactPage() {
                       />
                       {errors.companyName && (
                         <p id="companyName-error" className="text-sm text-red-600">
-                          {errors.companyName.message}
+                          {typeof errors.companyName.message === 'string' 
+                            ? errors.companyName.message 
+                            : 'خطأ في اسم الشركة'}
                         </p>
                       )}
                     </div>
@@ -285,7 +286,9 @@ export default function ContactPage() {
                       />
                       {errors.email && (
                         <p id="email-error" className="text-sm text-red-600">
-                          {errors.email.message}
+                          {typeof errors.email.message === 'string' 
+                            ? errors.email.message 
+                            : 'خطأ في البريد الإلكتروني'}
                         </p>
                       )}
                     </div>
@@ -296,14 +299,16 @@ export default function ContactPage() {
                     <PhoneInput
                       id="phone"
                       {...register("phone")}
-                      placeholder="+965 1234 5678"
+                      placeholder="+963 933643955"
                       className="bg-white/70 border-gray-200 focus:border-[#E53935] focus:ring-[#E53935]/20 transition-all duration-300"
                       aria-invalid={!!errors.phone}
                       aria-describedby={errors.phone ? "phone-error" : undefined}
                     />
                     {errors.phone && (
                       <p id="phone-error" className="text-sm text-red-600">
-                        {errors.phone.message}
+                        {typeof errors.phone.message === 'string' 
+                          ? errors.phone.message 
+                          : 'خطأ في رقم الهاتف'}
                       </p>
                     )}
                   </div>
@@ -321,7 +326,9 @@ export default function ContactPage() {
                     />
                     {errors.message && (
                       <p id="message-error" className="text-sm text-red-600">
-                        {errors.message.message}
+                        {typeof errors.message.message === 'string' 
+                          ? errors.message.message 
+                          : 'خطأ في الرسالة'}
                       </p>
                     )}
                   </div>
@@ -345,7 +352,9 @@ export default function ContactPage() {
                       </Label>
                       {errors.gdprConsent && (
                         <p id="gdpr-error" className="w-full text-sm text-red-600 mt-1">
-                          {errors.gdprConsent.message}
+                          {typeof errors.gdprConsent.message === 'string' 
+                            ? errors.gdprConsent.message 
+                            : 'يجب الموافقة على معالجة البيانات الشخصية'}
                         </p>
                       )}
                     </div>

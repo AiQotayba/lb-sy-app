@@ -9,7 +9,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { ArrowLeft, Loader2, XCircle } from "lucide-react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
-import { toast } from "sonner"
 import type { z } from "zod"
 
 type ProductFormValues = z.infer<typeof productSchema>

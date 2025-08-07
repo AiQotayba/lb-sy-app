@@ -3,13 +3,13 @@
 import { ProductForm } from "@/components/form/product-form"
 import { Button } from "@/components/ui/button"
 import useApi from "@/hooks/useApi"
+import type { productSchema } from "@/lib/schemas"
+import { safeToast } from "@/lib/utils"
+import { useQuery } from "@tanstack/react-query"
 import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useQuery } from "@tanstack/react-query"
-import { toast } from "sonner"
 import type { z } from "zod"
-import type { productSchema } from "@/lib/schemas"
 
 type ProductFormValues = z.infer<typeof productSchema>
 
@@ -32,13 +32,13 @@ export default function CreateProductPage() {
     try {
       const response = await api.post("/admin/products", data)
       if (response.success) {
-        toast.success("تم إنشاء المنتج بنجاح")
+        safeToast('success', "تم إنشاء المنتج بنجاح")
         router.push("/dashboard/products")
       } else {
-        toast.error(response.message || "فشل في إنشاء المنتج")
+        safeToast('error', response.message || "فشل في إنشاء المنتج")
       }
     } catch (error) {
-      toast.error("حدث خطأ غير متوقع")
+      safeToast('error', "حدث خطأ غير متوقع")
     }
   }
 

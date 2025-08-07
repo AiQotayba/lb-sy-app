@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button"
 import useApi from "@/hooks/useApi"
 import { Loader2, Upload, XCircle } from "lucide-react"
 import { useCallback, useState } from "react"
-import { toast } from "sonner"
 
 interface ImageUploadProps {
   images: string[]

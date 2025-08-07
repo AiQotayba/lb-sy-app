@@ -5,12 +5,12 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { safeToast } from "@/lib/utils"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Eye, EyeOff, Loader2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
-import { toast } from "sonner"
 import { z } from "zod"
 
 const loginSchema = z.object({
@@ -42,7 +42,7 @@ export default function LoginPage() {
       await login(data.username, data.password)
       router.push("/dashboard")
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Login failed")
+      safeToast('error', err instanceof Error ? err.message : "Login failed")
     }
   }
 

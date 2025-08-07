@@ -20,13 +20,13 @@ import {
 } from "@/components/ui/select"
 import useApi from "@/hooks/useApi"
 import { createUserSchema } from "@/lib/schemas"
+import { safeToast } from "@/lib/utils"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { ArrowLeft, Eye, EyeOff, Save } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
-import { toast } from "sonner"
 import type { z } from "zod"
 
 type CreateUserFormValues = z.infer<typeof createUserSchema>
@@ -62,16 +62,16 @@ export default function CreateUserPage() {
       const response = await api.post("/admin/users", data)
 
       if (response.data) {
-        toast.success(`تم إنشاء المستخدم "${data.username}" بنجاح.`)
+        safeToast('success', `تم إنشاء المستخدم "${data.username}" بنجاح.`)
         router.push("/dashboard/users")
       } else {
-        toast.error(
+        safeToast('error',
           `حدث خطأ: ${(response as any).message || "فشل إنشاء المستخدم. الرجاء المحاولة لاحقًا."
           }`
         )
       }
     } catch (error) {
-      toast.error(
+      safeToast('error',
         `خطأ غير متوقع: ${error instanceof Error ? error.message : "حاول مرة أخرى لاحقًا."
         }`
       )

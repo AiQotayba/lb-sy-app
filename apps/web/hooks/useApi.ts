@@ -1,7 +1,7 @@
 "use client"
+import { safeToast } from '@/lib/utils';
 import { RootState } from '@/store';
 import { useSelector } from 'react-redux';
-import { toast } from "sonner";
 // import { useAuths } from "../lib/auth";
 
 type ApiResponse<T = any> = {
@@ -50,7 +50,7 @@ export class Api {
             const errorMessage = typeof data.message === 'string' 
                 ? data.message 
                 : data.message?.message || data.error || 'An error occurred';
-            toast.error(errorMessage);
+            safeToast('error', errorMessage);
             // if (response.status === 401) useAuths().logout();
             return data;
         }

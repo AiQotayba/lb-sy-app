@@ -8,11 +8,10 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import useApi from "@/hooks/useApi"
-import { getErrorMessage } from "@/lib/utils"
+import { getErrorMessage, safeToast } from "@/lib/utils"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Building, Calendar, CheckCircle2, Eye, Loader2, Mail, Phone, Search, Trash, XCircle } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
-import { toast } from "sonner"
 
 interface Contact {
   id: string
@@ -104,11 +103,11 @@ export default function ContactsPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['contacts'] })
-      toast.success("تم تحديث حالة جهة الاتصال بنجاح")
+      safeToast('success', "تم تحديث حالة جهة الاتصال بنجاح")
     },
     onError: (error: any) => {
       const errorMessage = getErrorMessage(error)
-      toast.error(errorMessage)
+      safeToast('error', errorMessage)
     }
   })
 
@@ -123,11 +122,11 @@ export default function ContactsPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['contacts'] })
-      toast.success("تم حذف جهة الاتصال بنجاح")
+      safeToast('success', "تم حذف جهة الاتصال بنجاح")
     },
     onError: (error: any) => {
       const errorMessage = getErrorMessage(error)
-      toast.error(errorMessage)
+      safeToast('error', errorMessage)
     }
   })
 

@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import useApi from "@/hooks/useApi"
 import { editUserSchema } from "@/lib/schemas"
-import { getErrorMessage } from "@/lib/utils"
+import { getErrorMessage, safeToast } from "@/lib/utils"
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery } from "@tanstack/react-query"
@@ -17,7 +17,6 @@ import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
-import { toast } from "sonner"
 import type { z } from "zod"
 
 type EditUserFormValues = z.infer<typeof editUserSchema>
@@ -74,7 +73,7 @@ export default function EditUserPage() {
 
   const onSubmit = async (data: EditUserFormValues) => {
     console.log(data);
-    
+
     try {
       const userToUpdate = {
         username: data.username,
@@ -87,15 +86,15 @@ export default function EditUserPage() {
       const response = await api.put(`/admin/users/${userId}`, userToUpdate)
 
       if (response.success && response.data) {
-        toast.success(`تم تحديث المستخدم "${data.username}" بنجاح.`)
+        safeToast('success', `تم تحديث المستخدم "${data.username}" بنجاح.`)
         router.push("/dashboard/users")
       } else {
         const errorMessage = getErrorMessage(response)
-        toast.error(errorMessage)
+        safeToast('error', errorMessage)
       }
     } catch (err: any) {
       const errorMessage = getErrorMessage(err)
-      toast.error(errorMessage)
+      safeToast('error', errorMessage)
 
       // توزيع الأخطاء من السيرفر على الحقول
       if (err?.response?.data?.errors) {

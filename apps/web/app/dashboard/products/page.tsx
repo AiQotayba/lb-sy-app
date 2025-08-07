@@ -12,7 +12,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Edit, Eye, Loader2, MoreHorizontal, Plus, Search, Trash, XCircle } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
-import { toast } from "sonner"
 
 interface Category {
   _id: string

@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation"
 import type React from "react"
 import { createContext, useContext, useEffect } from "react"
 import { useSelector } from "react-redux"
-import { toast } from "sonner"
 
 interface AuthContextType {
   user: ReturnType<typeof selectCurrentUser>
