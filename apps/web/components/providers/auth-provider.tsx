@@ -1,6 +1,7 @@
 "use client"
 
 import { useAppDispatch } from "@/hooks/useAppDispatch"
+import { safeToast } from "@/lib/utils"
 import type { RootState } from "@/store"
 import { logout, selectCurrentToken, selectCurrentUser, selectIsLoading, setCredentials, setLoading } from "@/store/slices/authSlice"
 import { useRouter } from "next/navigation"
@@ -148,9 +149,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem("user", JSON.stringify(data.user))
       const body = { user: data.user, token: data.tokens.accessToken }
       dispatch(setCredentials(body))
-      toast.success("تم تسجيل الدخول بنجاح")
+      safeToast('success', "تم تسجيل الدخول بنجاح")
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Login failed")
+      safeToast('error', error instanceof Error ? error.message : "Login failed")
       throw error
     }
   }

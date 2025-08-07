@@ -1,8 +1,8 @@
-import type { Request, Response, NextFunction } from "express"
 import { JWTConfig } from "@/config/jwt"
 import { User } from "@/models/User.model"
 import { ApiResponseUtil } from "@/utils/apiResponse"
 import { logger } from "@/utils/logger"
+import type { NextFunction, Request, Response } from "express"
 
 export interface AuthenticatedRequest extends Request {
   user: any
