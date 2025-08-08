@@ -26,21 +26,21 @@ export default function HeroSection() {
                     {/* Badge */}
                     <div className="inline-flex items-center gap-2 bg-gradient-to-r from-[#E53935] to-[#b71c1c] text-white px-4 py-2 rounded-full text-sm font-bold shadow-lg">
                         <Star className="w-4 h-4" />
-                        <span>منتجات عالية الجودة منذ 2010</span>
+                        <span>منتجات عالية الجودة منذ 2013</span>
                     </div>
 
                     {/* Main Heading */}
                     <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-black leading-tight mb-4 tracking-tight gap-2"
                         style={{ fontFamily: 'Tajawal, Cairo, sans-serif' }}>
-                        منتجات غذائية عربية
-                        <span className="block text-[#E53935] bg-gradient-to-r from-[#E53935] to-[#b71c1c] bg-clip-text text-transparent">
-                            أصلية للأسواق الأوروبية
-                        </span>
+                        مجموعة اللوزي وبركات التجارية
+                        {/* <span className="block text-[#E53935] bg-gradient-to-r from-[#E53935] to-[#b71c1c] bg-clip-text text-transparent">
+                            رائدة في استيراد المنتجات العالمية
+                        </span> */}
                     </h1>
 
                     {/* Description */}
                     <p className="text-gray-700 text-lg md:text-xl max-w-2xl mx-auto lg:mx-0 mb-8 leading-relaxed">
-                        نقدم أجود المنتجات الغذائية العربية المصنعة وفق أعلى معايير الجودة العالمية لتلبية احتياجات الأسواق الأوروبية.
+                        شركتنا رائدة في استيراد جميع المنتجات والمشروبات والبراندات الأوروبية والعربية والآسيوية. تأسست عام 2013 بهدف تقديم جميع المنتجات العالية الجودة للمستهلك.
                     </p>
 
                     {/* Features */}

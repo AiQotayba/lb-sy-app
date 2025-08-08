@@ -3,11 +3,9 @@ import { z } from "zod"
 // Schema for Product
 export const productSchema = z.object({
   name: z.object({ en: z.string().min(1, "Product name (English) is required."), ar: z.string().min(1, "Product name (Arabic) is required.") }),
-  description: z.object({ en: z.string().min(1, "Description (English) is required."), ar: z.string().min(1, "Description (Arabic) is required.") }),
+  description: z.object({ en: z.string().optional(), ar: z.string().optional() }),
   category: z.string().min(1, "Category is required."),
-  price: z.number().min(0.01, "Price is required and must be greater than 0."),
   images: z.array(z.string()).min(1, "At least one image is required.").max(5, "Maximum 5 images allowed."),
-  certifications: z.array(z.object({ type: z.string(), image: z.string() })).optional(), // Placeholder for now
 })
 
 // Schema for Category

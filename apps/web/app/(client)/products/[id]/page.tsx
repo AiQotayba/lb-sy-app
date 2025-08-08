@@ -24,7 +24,7 @@ interface Product {
     en: string
     ar: string
   }
-  price: number
+  // price: number
   images: string[]
   category: Category
 }
@@ -59,16 +59,16 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
       { label: getLocalizedText(data.name, 'Product') }
     ]
 
-        return (
+    return (
       <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-red-50">
         <div className="container mx-auto px-4 py-8 max-w-7xl">
           {/* Enhanced Breadcrumb */}
           <div className="mb-8">
             <CustomBreadcrumb items={breadcrumbItems} className="mb-4" />
-            
+
             {/* Enhanced Back Button */}
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               className="bg-white/80 backdrop-blur-sm border-[#E53935] text-[#E53935] hover:bg-[#E53935] hover:text-white transition-all duration-300 shadow-lg"
               asChild
             >
@@ -96,13 +96,13 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 </div>
-                
+
                 {/* Price Badge */}
-                {data.price && (
-                  <div className="absolute top-4 right-4 bg-gradient-to-r from-[#E53935] to-[#b71c1c] text-white px-4 py-2 rounded-full font-bold shadow-xl">
-                    ${data.price}
-                  </div>
-                )}
+                {/* {data.price && (
+                      <div className="absolute top-4 right-4 bg-gradient-to-r from-[#E53935] to-[#b71c1c] text-white px-4 py-2 rounded-full font-bold shadow-xl">
+                        ${data.price}
+                      </div>
+                    )} */}
               </div>
 
               {/* Thumbnail Images */}
@@ -136,7 +136,7 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
                     <span className="text-sm font-medium text-[#E53935]">
                       {getLocalizedText(data.category?.name, 'Unknown Category')}
                     </span>
-                  </div> 
+                  </div>
                 </div>
 
                 <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 leading-tight"
@@ -144,12 +144,12 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
                   {getLocalizedText(data.name, 'Product')}
                 </h1>
 
-                {data.price && (
+                {/* {data.price && (
                   <div className="flex items-center gap-3">
                     <span className="text-2xl md:text-3xl font-bold text-[#E53935]">${data.price}</span>
                     <span className="text-sm text-gray-500">سعر الوحدة</span>
                   </div>
-                )}
+                )} */}
               </div>
 
               {/* Product Description */}
@@ -158,8 +158,8 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
                   <Package className="h-5 w-5 text-[#E53935]" />
                   وصف المنتج
                 </h3>
-                <p className="text-gray-700 text-base md:text-lg leading-relaxed" dir="rtl">
-                  {getLocalizedText(data.description, 'لا يوجد وصف متاح لهذا المنتج')}
+                <p className="text-gray-700 text-base md:text-lg leading-relaxed" dir="rtl" dangerouslySetInnerHTML={{ __html: getLocalizedText(data.description, 'لا يوجد وصف متاح لهذا المنتج') }}>
+                  {/* {getLocalizedText(data.description, 'لا يوجد وصف متاح لهذا المنتج')} */}
                 </p>
               </div>
 
@@ -176,8 +176,8 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="flex flex-col sm:flex-row gap-3">
-                    <Button 
-                      className="flex-1 bg-gradient-to-r from-[#E53935] to-[#b71c1c] hover:from-[#b71c1c] hover:to-[#E53935] text-white font-bold py-3 transition-all duration-300 transform hover:scale-105 shadow-lg" 
+                    <Button
+                      className="flex-1 bg-gradient-to-r from-[#E53935] to-[#b71c1c] hover:from-[#b71c1c] hover:to-[#E53935] text-white font-bold py-3 transition-all duration-300 transform hover:scale-105 shadow-lg"
                       asChild
                     >
                       <Link href="/contact" aria-label="Request a quote for this product">
@@ -185,16 +185,16 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
                         طلب عرض سعر
                       </Link>
                     </Button>
-                    <Button 
-                      variant="outline" 
-                      className="flex-1 border-[#E53935] text-[#E53935] hover:bg-[#E53935] hover:text-white font-bold py-3 transition-all duration-300" 
+                    <Button
+                      variant="outline"
+                      className="flex-1 border-[#E53935] text-[#E53935] hover:bg-[#E53935] hover:text-white font-bold py-3 transition-all duration-300"
                       aria-label="Call us about this product"
                     >
                       <Phone className="mr-2 h-4 w-4" aria-hidden="true" />
                       اتصل بنا
                     </Button>
                   </div>
-                  
+
                   {/* Quick Info */}
                   <div className="grid grid-cols-2 gap-4 pt-4 border-t border-[#E53935]/10">
                     <div className="text-center">

@@ -7,12 +7,11 @@ export interface IProduct extends Document {
     ar: string
   }
   description: {
-    en: string
-    ar: string
+    en?: string
+    ar?: string
   }
   category: Types.ObjectId
   images: string[]
-  price: number
   createdAt: Date
   updatedAt: Date
 }
@@ -36,13 +35,11 @@ const ProductSchema = new Schema<IProduct>(
     description: {
       en: {
         type: String,
-        required: [true, "English description is required"],
         trim: true,
         maxlength: [2000, "English description cannot exceed 2000 characters"],
       },
       ar: {
         type: String,
-        required: [true, "Arabic description is required"],
         trim: true,
         maxlength: [2000, "Arabic description cannot exceed 2000 characters"],
       },
@@ -72,11 +69,6 @@ const ProductSchema = new Schema<IProduct>(
         },
       },
     ],
-    price: {
-      type: Number,
-      required: [true, "Price is required"],
-      min: [0, "Price must be greater than 0"],
-    },
   },
   {
     timestamps: true,
@@ -86,7 +78,7 @@ const ProductSchema = new Schema<IProduct>(
 )
 
 // Indexes for performance and search
-ProductSchema.index({ "name.en": "text", "name.ar": "text", "description.en": "text", "description.ar": "text" }) 
+ProductSchema.index({ "name.en": "text", "name.ar": "text", "description.en": "text", "description.ar": "text" })
 ProductSchema.index({ createdAt: -1 })
 
 // Validation for images array

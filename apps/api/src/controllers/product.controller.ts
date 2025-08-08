@@ -45,7 +45,7 @@ export class ProductController {
       description: product.description[lang],
       category: product.category,
       images: product.images,
-      price: product.price,
+      // price: product.price,
       createdAt: product.createdAt,
       updatedAt: product.updatedAt,
     }))

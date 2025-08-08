@@ -6,20 +6,11 @@ export const CreateProductRequestSchema = z.object({
     ar: z.string().min(1).max(200),
   }),
   description: z.object({
-    en: z.string().min(1).max(2000),
-    ar: z.string().min(1).max(2000),
+    en: z.string().max(2000).optional(),
+    ar: z.string().max(2000).optional(),
   }),
   category: z.string().regex(/^[0-9a-fA-F]{24}$/),
   images: z.array(z.string().url()).min(1).max(10),
-  certifications: z
-    .array(
-      z.object({
-        type: z.string().min(1).max(100),
-        image: z.string().url(),
-      }),
-    )
-    .optional(),
-  hsCode: z.string().min(1).max(20),
   isFeatured: z.boolean().optional(),
 })
 

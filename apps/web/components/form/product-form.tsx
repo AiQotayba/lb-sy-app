@@ -58,7 +58,7 @@ export function ProductForm({
             description: { en: initialData?.description?.en || "", ar: initialData?.description?.ar || "" },
             category: initialData?.category || "",
             images: [],
-            price: 0,
+            // price: 0,    
         },
     })
 
@@ -113,7 +113,7 @@ export function ProductForm({
                                 control={control}
                                 render={({ field }) => (
                                     <RichTextEditor
-                                        value={field.value}
+                                        value={field.value || ""}
                                         onChange={field.onChange}
                                         placeholder="Detailed description of the product..."
                                     />
@@ -128,7 +128,7 @@ export function ProductForm({
                                 control={control}
                                 render={({ field }) => (
                                     <RichTextEditor
-                                        value={field.value}
+                                        value={field.value || ""}
                                         onChange={field.onChange}
                                         placeholder="وصف تفصيلي للمنتج..."
                                     />
@@ -147,6 +147,7 @@ export function ProductForm({
                                 <Select
                                     value={category}
                                     onValueChange={(value) => setValue("category", value, { shouldValidate: true })}
+                                    dir="rtl"
                                 >
                                     <SelectTrigger id="category">
                                         <SelectValue placeholder="اختر فئة" />
@@ -162,7 +163,7 @@ export function ProductForm({
                             )}
                             {errors.category && <p className="text-red-500 text-sm">{errors.category.message}</p>}
                         </div>
-                        <div className="space-y-2">
+                        {/* <div className="space-y-2">
                             <Label htmlFor="price">السعر *</Label>
                             <Input
                                 id="price"
@@ -174,6 +175,7 @@ export function ProductForm({
                             />
                             {errors.price && <p className="text-red-500 text-sm">{errors.price.message}</p>}
                         </div>
+                        */}
                     </div>
 
                     <div className="space-y-2">

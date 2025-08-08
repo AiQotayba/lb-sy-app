@@ -148,14 +148,14 @@ export default function ProductCard({ product }: { product: Product }) {
                         </div>
                     )}
 
-                    <CardDescription className="text-sm text-gray-600 line-clamp-3 leading-relaxed">
-                        {getLocalizedText(product.description)}
+                    <CardDescription className="text-sm text-gray-600 line-clamp-3 leading-relaxed" dangerouslySetInnerHTML={{ __html: getLocalizedText(product.description) }}>
+                        {/* {getLocalizedText(product.description)} */}
                     </CardDescription>
                 </CardHeader>
 
                 <CardContent className="pt-0 relative">
                     {/* Price Section */}
-                    {product.price && (
+                    {/* {product.price && (
                         <div className="flex items-center justify-end">
                             <div className="flex items-center gap-3 text-end">
                                 <span className="text-3xl font-bold bg-gradient-to-r from-red-600 to-orange-600 bg-clip-text text-transparent">
@@ -168,7 +168,7 @@ export default function ProductCard({ product }: { product: Product }) {
                                 )}
                             </div>
                         </div>
-                    )}
+                    )} */}
                 </CardContent>
             </Link>
 

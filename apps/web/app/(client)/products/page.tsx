@@ -18,7 +18,7 @@ interface Product {
   id: string
   name: string
   description: string
-  price: number
+  // price: number
   image: string
   category: Category
   featured: boolean
