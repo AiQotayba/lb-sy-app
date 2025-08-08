@@ -4,7 +4,7 @@ import { ProductForm } from "@/components/form/product-form"
 import { Button } from "@/components/ui/button"
 import useApi from "@/hooks/useApi"
 import type { productSchema } from "@/lib/schemas"
-import { getErrorMessage } from "@/lib/utils"
+import { getErrorMessage, safeToast } from "@/lib/utils"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { ArrowLeft, Loader2, XCircle } from "lucide-react"
 import Link from "next/link"
@@ -52,11 +52,11 @@ export default function EditProductPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] })
-      toast.success("تم تحديث المنتج بنجاح")
+      safeToast("success", "تم تحديث المنتج بنجاح")
       router.push("/dashboard/products")
     },
     onError: (error: Error) => {
-      toast.error(getErrorMessage(error))
+      safeToast("error", getErrorMessage(error))
     },
   })
 

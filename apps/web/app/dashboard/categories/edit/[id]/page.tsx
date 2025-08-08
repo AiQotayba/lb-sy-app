@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import useApi from "@/hooks/useApi";
 import { categorySchema } from "@/lib/schemas";
-import { getErrorMessage } from "@/lib/utils";
+import { getErrorMessage, safeToast } from "@/lib/utils";
 import { ArrowLeft, Loader2, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -52,13 +52,13 @@ export default function EditCategoryPage() {
       const response = await api.put<CategoryFormValues>(`/admin/categories/${category?.id as string}`, data)
 
       if (response.success) {
-        // toast.success("تم تحديث الفئة بنجاح")
+        safeToast("success", "تم تحديث الفئة بنجاح")
         router.push("/dashboard/categories")
       } else {
-        // toast.error(getErrorMessage(response.message) || "فشل تحديث الفئة. الرجاء المحاولة مرة أخرى.")
+        safeToast("error", response.message || "فشل تحديث الفئة. الرجاء المحاولة مرة أخرى.")
       }
     } catch (error) {
-      // toast.error(getErrorMessage(error) || "حدث خطأ غير متوقع. الرجاء المحاولة مرة أخرى.")
+      safeToast("error", getErrorMessage(error) || "حدث خطأ غير متوقع. الرجاء المحاولة مرة أخرى.")
     }
   }
 

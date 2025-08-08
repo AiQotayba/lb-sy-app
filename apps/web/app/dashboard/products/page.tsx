@@ -7,7 +7,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import useApi from "@/hooks/useApi"
-import { getErrorMessage } from "@/lib/utils"
+import { getErrorMessage, safeToast } from "@/lib/utils"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Edit, Eye, Loader2, MoreHorizontal, Plus, Search, Trash, XCircle } from "lucide-react"
 import Link from "next/link"
@@ -109,10 +109,10 @@ export default function ProductsPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] })
-      toast.success("تم حذف المنتج بنجاح")
+      safeToast("success", "تم حذف المنتج بنجاح")
     },
     onError: (error: Error) => {
-      toast.error(getErrorMessage(error))
+      safeToast("error", getErrorMessage(error))
     },
   })
 

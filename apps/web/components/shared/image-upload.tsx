@@ -4,6 +4,7 @@ import type React from "react"
 
 import { Button } from "@/components/ui/button"
 import useApi from "@/hooks/useApi"
+import { safeToast } from "@/lib/utils"
 import { Loader2, Upload, XCircle } from "lucide-react"
 import { useCallback, useState } from "react"
 
@@ -51,24 +52,24 @@ export function ImageUpload({
         const file = event.target.files[0]
 
         if (file.size > maxSizeMB * 1024 * 1024) {
-          toast.error(`File size exceeds ${maxSizeMB}MB limit.`)
-          return
+          safeToast("error", `File size exceeds ${maxSizeMB}MB limit.`)
+          return;
         }
 
         setIsUploading(true)
         try {
           const imageUrl = await uploadImage(file)
           onImageAdd(imageUrl)
-          toast.success("Image uploaded successfully")
+          safeToast("success", "Image uploaded successfully")
         } catch (error) {
           console.error("Upload error:", error)
-          toast.error(error instanceof Error ? error.message : "Failed to upload image")
+          safeToast("error", error instanceof Error ? error.message : "Failed to upload image")
         } finally {
           setIsUploading(false)
         }
       }
     },
-    [onImageAdd, maxSizeMB, toast],
+    [onImageAdd, maxSizeMB],
   )
 
   const imageContainerClasses = aspectRatio === "square" ? "aspect-square" : "aspect-video"
