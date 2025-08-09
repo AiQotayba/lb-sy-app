@@ -98,7 +98,7 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
                 </div>
 
                 {/* Price Badge */}
-                {data.price && (
+                {data.price && data.price > 0 && (
                   <div className="absolute top-4 right-4 bg-gradient-to-r from-[#E53935] to-[#b71c1c] text-white px-4 py-2 rounded-full font-bold shadow-xl">
                     ${data.price}
                   </div>
@@ -144,7 +144,7 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
                   {getLocalizedText(data.name, 'Product')}
                 </h1>
 
-                {data.price && (
+                {data.price && data.price > 0 && (
                   <div className="flex items-center gap-3">
                     <span className="text-2xl md:text-3xl font-bold text-[#E53935]">${data.price}</span>
                     <span className="text-sm text-gray-500">سعر الوحدة</span>
