@@ -59,19 +59,18 @@ export default function ProductCard({ product }: { product: Product }) {
     };
 
     return (
-        <Card 
-            className={`group overflow-hidden hover:shadow-2xl transition-all duration-700 hover:-translate-y-3 border-2 border-gray-100 shadow-lg bg-white/95 backdrop-blur-sm relative cursor-pointer ${
-                isVisible ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0'
-            }`}
+        <Card
+            className={`group overflow-hidden hover:shadow-2xl transition-all duration-700 hover:-translate-y-3 border-2 border-gray-100 shadow-lg bg-white/95 backdrop-blur-sm relative cursor-pointer ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0'
+                }`}
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
         >
             {/* Background gradient overlay */}
             <div className="absolute inset-0 bg-gradient-to-br from-red-50/50 to-orange-50/50 opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
-            
+
             <Link href={`/products/${product.id}`} className="block">
                 {/* Image Container - 4x4 aspect ratio */}
-                <div className="relative aspect-[4/4] overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200"> 
+                <div className="relative aspect-[4/4] overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200">
                     {/* Product Image */}
                     <img
                         src={!imageError && (product.image || (product.images && product.images[0])) ? (product.image || product.images![0]) : "/placeholder.svg"}
@@ -153,9 +152,9 @@ export default function ProductCard({ product }: { product: Product }) {
                     </CardDescription>
                 </CardHeader>
 
-                <CardContent className="pt-0 relative">
-                    {/* Price Section */}
-                    {/* {product.price && (
+                {product.price && product.price > 0 && (
+                    <CardContent className="pt-0 relative">
+                        {/*  Price Section */}
                         <div className="flex items-center justify-end">
                             <div className="flex items-center gap-3 text-end">
                                 <span className="text-3xl font-bold bg-gradient-to-r from-red-600 to-orange-600 bg-clip-text text-transparent">
@@ -168,13 +167,13 @@ export default function ProductCard({ product }: { product: Product }) {
                                 )}
                             </div>
                         </div>
-                    )} */}
-                </CardContent>
+                    </CardContent>
+                )}
             </Link>
 
             {/* Hover effect border */}
             <div className="absolute inset-0 border-2 border-transparent group-hover:border-red-200 rounded-lg transition-all duration-700 pointer-events-none"></div>
-            
+
             {/* Ripple effect */}
             <div className="absolute inset-0 bg-gradient-to-r from-red-400/0 to-orange-400/0 group-hover:from-red-400/10 group-hover:to-orange-400/10 transition-all duration-1000 pointer-events-none"></div>
 

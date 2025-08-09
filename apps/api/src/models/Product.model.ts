@@ -11,6 +11,7 @@ export interface IProduct extends Document {
     ar?: string
   }
   category: Types.ObjectId
+  price: any
   images: string[]
   createdAt: Date
   updatedAt: Date
@@ -69,6 +70,10 @@ const ProductSchema = new Schema<IProduct>(
         },
       },
     ],
+    price: {
+      type: String,
+      default: 0
+    }
   },
   {
     timestamps: true,

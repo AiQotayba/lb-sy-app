@@ -28,7 +28,7 @@ interface Product {
   description: string
   category?: Category
   images?: string[]
-  // price: number
+  price: number
   createdAt: string
   updatedAt: string
 }
@@ -207,7 +207,7 @@ export default function ProductsPage() {
                 <TableRow className="*:!text-start">
                   <TableHead>اسم المنتج</TableHead>
                   <TableHead>الفئة</TableHead>
-                  {/* <TableHead>السعر</TableHead> */}
+                  <TableHead>السعر</TableHead>
                   {/* <TableHead>الصور (عدد)</TableHead> */}
                   <TableHead>تاريخ الإنشاء</TableHead>
                   <TableHead className="text-right">الإجراءات</TableHead>
@@ -225,7 +225,7 @@ export default function ProductsPage() {
                     <TableRow key={product.id}>
                       <TableCell className="font-medium text-start">{product.name}</TableCell>
                       <TableCell>{product.category?.name?.ar || product.category?.name?.en}</TableCell>
-                      {/* <TableCell>{product.price}$ </TableCell> */}
+                      <TableCell>{product.price}$ </TableCell>
                       {/* <TableCell>{product.images?.length || 0} صورة</TableCell> */}
                       <TableCell>{formatDate(product.createdAt)}</TableCell>
                       <TableCell className="text-right">

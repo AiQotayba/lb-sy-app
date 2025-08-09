@@ -97,11 +97,28 @@ export default function EditProductPage() {
       </div>
 
       <ProductForm
-        initialData={product as ProductFormValues}
+        initialData={{
+          ...(product as any),
+          // Ensure category is an ID string for the form/select & API
+          category:
+            typeof (product as any)?.category === "string"
+              ? (product as any)?.category
+              : (product as any)?.category?.id || (product as any)?.category?._id || "",
+          // Keep price as string to align with backend and schema coercion
+          price: (product as any)?.price ?? "",
+        } as ProductFormValues}
         categories={categories || []}
         isLoadingCategories={isLoadingCategories}
         onSubmit={async (data) => {
-          return updateMutation.mutate(data)
+          // Normalize payload before sending to API
+          const payload: ProductFormValues = {
+            ...data,
+            category:
+              typeof (data as any)?.category === "string"
+                ? (data as any)?.category
+                : (data as any)?.category?.id || (data as any)?.category?._id || "",
+          }
+          return updateMutation.mutate(payload)
         }}
         submitButtonText="تحديث المنتج"
         loadingButtonText="جاري التحديث..."

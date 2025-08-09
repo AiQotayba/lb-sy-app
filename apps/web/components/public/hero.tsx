@@ -40,7 +40,7 @@ export default function HeroSection() {
 
                     {/* Description */}
                     <p className="text-gray-700 text-lg md:text-xl max-w-2xl mx-auto lg:mx-0 mb-8 leading-relaxed">
-                        شركتنا رائدة في استيراد جميع المنتجات والمشروبات والبراندات الأوروبية والعربية والآسيوية. تأسست عام 2013 بهدف تقديم جميع المنتجات العالية الجودة للمستهلك.
+                        شركتنا  رائدة في استيراد  جميع المنتجات والمشروبات والبراندات الاوربية والعربية والأسيوية تأسست عام 2013 بهدف تقديم جميع منتجات عالية الجودة للمستهلك
                     </p>
 
                     {/* Features */}
@@ -69,8 +69,8 @@ export default function HeroSection() {
                                 {/* <Package className="w-5 h-5 transition-transform group-hover:rotate-12" /> */}
                                 <span>تصفح منتجاتنا</span>
                                 <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                        </Link>
-                    </Button>
+                            </Link>
+                        </Button>
 
                         <Button
 
@@ -80,8 +80,8 @@ export default function HeroSection() {
                             <Link href="/contact" className="flex items-center gap-3">
                                 <Phone className="w-5 h-5 transition-transform group-hover:rotate-12" />
                                 <span>تواصل معنا</span>
-                        </Link>
-                    </Button>
+                            </Link>
+                        </Button>
                     </div>
 
                     {/* Stats */}

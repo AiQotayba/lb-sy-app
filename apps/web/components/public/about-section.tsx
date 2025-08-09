@@ -1,6 +1,6 @@
 "use client"
 
-import { Award, Clock, Globe, Shield } from "lucide-react"
+import { Award, Clock, Shield } from "lucide-react"
 import Image from "next/image"
 import { useEffect, useState } from "react"
 
@@ -20,13 +20,13 @@ export default function AboutSection() {
         {
             icon: Clock,
             title: "خبرة واسعة",
-            description: "أكثر من 10 سنوات في مجال التصدير"
+            description: "أكثر من 10 سنوات في مجال الاستيراد"
         },
-        {
-            icon: Globe,
-            title: "تصدير عالمي",
-            description: "نصدر إلى أكثر من 50 دولة حول العالم"
-        },
+        // {
+        //     icon: Globe,
+        //     title: "تنوع عالمي",
+        //     description: "براندات أوربية وعربية "
+        // },
     ]
 
     return (
@@ -49,7 +49,7 @@ export default function AboutSection() {
                             <div className="relative bg-white rounded-2xl p-4 shadow-2xl border-4 border-[#E53935] transform hover:scale-105 transition-all duration-300 hover:rotate-1">
                                 <Image
                                     src="https://cdn.salla.sa/REYnY/WPuLTMoWVotlVTHCt9I2PlCds8s3vYIvJdipM8yc.png"
-                                    alt="Arabic Food Products"
+                                    alt="منتجات غذائية عربية"
                                     width={400}
                                     height={300}
                                     className="rounded-xl object-contain"
@@ -68,7 +68,7 @@ export default function AboutSection() {
                         {/* Badge */}
                         <div className="inline-flex items-center gap-2 bg-gradient-to-r from-[#E53935] to-[#b71c1c] text-white px-4 py-2 rounded-full text-sm font-bold shadow-lg">
                             <Award className="w-4 h-4" />
-                            <span>شركة رائدة في التصدير</span>
+                            <span>شركة رائدة في الاستيراد</span>
                         </div>
 
                         {/* Main Heading */}
@@ -79,7 +79,7 @@ export default function AboutSection() {
 
                         {/* Description */}
                         <p className="text-gray-700 text-lg md:text-xl leading-relaxed mb-8">
-                        مجموعة اللوزي وبركات التجارية هي شركة رائدة في تصدير المنتجات الغذائية العربية إلى الأسواق الأوروبية. تأسست الشركة في عام 2010 بهدف تقديم منتجات غذائية عربية أصلية وعالية الجودة للمستهلكين في أوروبا.
+                        مجموعة اللوزي وبركات التجارية شركتنا  رائدة في استيراد  جميع المنتجات والمشروبات والبراندات الاوربية والعربية والأسيوية تأسست عام 2013 بهدف تقديم جميع منتجات عالية الجودة للمستهلك
                         </p>
 
                         {/* Features Grid */}

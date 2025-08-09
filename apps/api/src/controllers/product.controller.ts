@@ -39,13 +39,13 @@ export class ProductController {
     ])
 
     // Transform products for response (localize content)
-    const localizedProducts = products.map((product) => ({
+    const localizedProducts = products.map((product: any) => ({
       id: product._id,
       name: product.name[lang],
       description: product.description[lang],
       category: product.category,
       images: product.images,
-      // price: product.price,
+      price: product.price,
       createdAt: product.createdAt,
       updatedAt: product.updatedAt,
     }))
@@ -66,7 +66,6 @@ export class ProductController {
     const product = await Product.findOne({ _id: id }).select("-__v -updatedAt")
       .populate("category", `name slug image description `)
       .lean()
-    console.log("Retrieved product:", product);
 
     if (!product) {
       throw new NotFoundError("Product")
@@ -78,7 +77,17 @@ export class ProductController {
 
   // Admin: Create new product
   static createProduct = asyncHandler(async (req: Request<{}, {}, CreateProductRequest>, res: Response) => {
-    const productData: any = req.body
+    const productData: any = { ...req.body }
+
+    // Normalize category to an ID string if an object was sent
+    if (productData.category && typeof productData.category === "object") {
+      productData.category = productData.category.id || productData.category._id || productData.category.toString?.()
+    }
+
+    // Ensure price is stored as string as per model
+    if (productData.price != null && typeof productData.price !== "string") {
+      productData.price = String(productData.price)
+    }
 
     // Verify category exists
     const category = await Category.findById(productData.category)
@@ -86,7 +95,8 @@ export class ProductController {
     if (!category) {
       throw new ValidationError("Category not found")
     }
-
+    console.log(productData);
+    
     // Create product
     const product = await Product.create(productData)
 
@@ -99,7 +109,17 @@ export class ProductController {
   // Admin: Update product
   static updateProduct = asyncHandler(async (req: Request<{ id: string }, {}, UpdateProductRequest>, res: Response) => {
     const { id } = req.params
-    const updateData = req.body
+    const updateData: any = { ...req.body }
+
+    // Normalize category to an ID string if an object was sent
+    if (updateData.category && typeof updateData.category === "object") {
+      updateData.category = updateData.category.id || updateData.category._id || updateData.category.toString?.()
+    }
+
+    // Ensure price is stored as string as per model
+    if (updateData.price != null && typeof updateData.price !== "string") {
+      updateData.price = String(updateData.price)
+    }
 
     if (!SecurityUtil.isValidObjectId(id)) {
       throw new ValidationError("Invalid product ID format")
@@ -117,7 +137,8 @@ export class ProductController {
       new: true,
       runValidators: true,
     }).populate("category", "name slug image")
-
+    console.log(product);
+    
     if (!product) {
       throw new NotFoundError("Product")
     }

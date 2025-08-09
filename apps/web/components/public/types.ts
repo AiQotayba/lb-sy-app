@@ -2,7 +2,7 @@ export interface Product {
   id: string
   name: string | { en: string; ar: string }
   description: string | { en: string; ar: string }
-  // price: number
+  price: number
   image?: string
   images?: string[]
   category: any

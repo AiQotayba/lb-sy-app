@@ -13,9 +13,8 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2, Save } from "lucide-react"
 import { useEffect } from "react"
 import { Controller, useForm } from "react-hook-form"
-import type { z } from "zod"
 
-type ProductFormValues = z.infer<typeof productSchema>
+type ProductFormValues = any
 
 interface Category {
     id: string
@@ -42,7 +41,6 @@ export function ProductForm({
     submitButtonText,
     loadingButtonText,
 }: ProductFormProps) {
-    console.log(initialData)
     const {
         register,
         handleSubmit,
@@ -51,14 +49,14 @@ export function ProductForm({
         control,
         reset,
         formState: { errors, isSubmitting },
-    } = useForm<ProductFormValues>({
+    }: any = useForm<ProductFormValues>({
         resolver: zodResolver(productSchema),
         defaultValues: {
             name: { en: initialData?.name?.en || "", ar: initialData?.name?.ar || "" },
             description: { en: initialData?.description?.en || "", ar: initialData?.description?.ar || "" },
             category: initialData?.category || "",
             images: [],
-            // price: 0,    
+            price: 0,
         },
     })
 
@@ -79,7 +77,7 @@ export function ProductForm({
     const handleImageRemove = (index: number) => {
         setValue(
             "images",
-            images.filter((_, i) => i !== index),
+            images.filter((_: any, i: any) => i !== index),
             { shouldValidate: true },
         )
     }
@@ -107,7 +105,7 @@ export function ProductForm({
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <Label htmlFor="description.en">الوصف (بالإنجليزية) *</Label>
+                            <Label htmlFor="description.en">الوصف (بالإنجليزية)  </Label>
                             <Controller
                                 name="description.en"
                                 control={control}
@@ -122,7 +120,7 @@ export function ProductForm({
                             {errors.description?.en && <p className="text-red-500 text-sm">{errors.description.en.message}</p>}
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="description.ar">الوصف (بالعربية) *</Label>
+                            <Label htmlFor="description.ar">الوصف (بالعربية)  </Label>
                             <Controller
                                 name="description.ar"
                                 control={control}
@@ -163,19 +161,17 @@ export function ProductForm({
                             )}
                             {errors.category && <p className="text-red-500 text-sm">{errors.category.message}</p>}
                         </div>
-                        {/* <div className="space-y-2">
-                            <Label htmlFor="price">السعر *</Label>
+                        <div className="space-y-2">
+                            <Label htmlFor="price">السعر  </Label>
                             <Input
                                 id="price"
                                 type="number"
-                                step="0.01"
-                                min="0.01"
-                                {...register("price", { valueAsNumber: true })}
+                                {...register("price")}
                                 placeholder="مثال: 19.99"
                             />
                             {errors.price && <p className="text-red-500 text-sm">{errors.price.message}</p>}
                         </div>
-                        */}
+
                     </div>
 
                     <div className="space-y-2">

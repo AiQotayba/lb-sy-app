@@ -1,12 +1,35 @@
 import { z } from "zod"
 
 // Schema for Product
-export const productSchema = z.object({
-  name: z.object({ en: z.string().min(1, "Product name (English) is required."), ar: z.string().min(1, "Product name (Arabic) is required.") }),
-  description: z.object({ en: z.string().optional(), ar: z.string().optional() }),
-  category: z.string().min(1, "Category is required."),
-  images: z.array(z.string()).min(1, "At least one image is required.").max(5, "Maximum 5 images allowed."),
-})
+export const productSchema = z
+  .object({
+    name: z.object({ en: z.string().min(1, "Product name (English) is required."), ar: z.string().min(1, "Product name (Arabic) is required.") }),
+    description: z.object({ en: z.string().optional().default(""), ar: z.string().optional().default("") }),
+    category: z.string().min(1, "Category is required."),
+    images: z.array(z.string()).min(1, "At least one image is required.").max(5, "Maximum 5 images allowed."),
+    // Accept number from input and coerce to string to match backend model
+    price: z.coerce.string().optional(),
+  })
+  .superRefine((data, ctx) => {
+    const en = (data.description?.en ?? "").trim()
+    const ar = (data.description?.ar ?? "").trim()
+
+    // If one description is provided, require the other
+    if (en && !ar) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["description", "ar"],
+        message: "الوصف بالعربية مطلوب عند إدخال الوصف بالإنجليزية.",
+      })
+    }
+    if (ar && !en) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["description", "en"],
+        message: "English description is required when Arabic description is provided.",
+      })
+    }
+  })
 
 // Schema for Category
 export const categorySchema = z.object({

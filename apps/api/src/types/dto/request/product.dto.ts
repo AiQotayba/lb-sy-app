@@ -12,6 +12,8 @@ export const CreateProductRequestSchema = z.object({
   category: z.string().regex(/^[0-9a-fA-F]{24}$/),
   images: z.array(z.string().url()).min(1).max(10),
   isFeatured: z.boolean().optional(),
+  // Accept number or string from clients, store/validate as string
+  price: z.coerce.string().optional(),
 })
 
 export const UpdateProductRequestSchema = CreateProductRequestSchema.partial()

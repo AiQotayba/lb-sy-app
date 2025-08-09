@@ -11,7 +11,7 @@ import { PhoneInput } from "@/components/ui/phone-input"
 import { Textarea } from "@/components/ui/textarea"
 import { safeToast } from "@/lib/utils"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Building, CheckCircle, Mail, MapPin, MessageSquare, Phone, Send } from "lucide-react"
+import { Building, CheckCircle, MapPin, MessageSquare, Phone, Send } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
@@ -194,28 +194,19 @@ export default function ContactPage() {
               <CardContent className="relative flex flex-col space-y-6">
                 <div className="flex items-center gap-4 p-4 bg-gradient-to-r from-[#E53935]/5 to-[#b71c1c]/5 rounded-xl border border-[#E53935]/20 hover:border-[#E53935]/40 transition-all duration-300 group">
                   <div className="p-3 bg-gradient-to-r from-[#E53935]/20 to-[#b71c1c]/20 rounded-full group-hover:scale-110 transition-transform duration-300">
-                    <Mail className="h-5 w-5 text-[#E53935]" />
-                  </div>
-                  <div className="flex flex-col">
-                    <p className="font-semibold text-gray-900">البريد الإلكتروني</p>
-                    <a href="mailto:info@allouzibaraka.com" className="text-sm text-gray-600 hover:text-[#E53935] transition-colors">
-                      info@allouzibaraka.com
-                    </a>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-4 p-4 bg-gradient-to-r from-[#E53935]/5 to-[#b71c1c]/5 rounded-xl border border-[#E53935]/20 hover:border-[#E53935]/40 transition-all duration-300 group">
-                  <div className="p-3 bg-gradient-to-r from-[#E53935]/20 to-[#b71c1c]/20 rounded-full group-hover:scale-110 transition-transform duration-300">
                     <Phone className="h-5 w-5 text-[#E53935]" />
                   </div>
                   <div className="flex flex-col">
                     <p className="font-semibold text-gray-900">الهاتف</p>
                     <div className="flex flex-col space-y-1">
                       <a href="tel:+905353722571" className="text-sm text-gray-600 hover:text-[#E53935] transition-colors">
-                        صفوان اللوزي: +905353722571
+                        مركز سرمدا: <span dir="ltr">+90 535 372 25 71</span>
                       </a>
                       <a href="tel:+963933643955" className="text-sm text-gray-600 hover:text-[#E53935] transition-colors">
-                        محمد بركات: +963933643955
+                        مركز حلب: <span dir="ltr">+963 933 643 955</span>
+                      </a>
+                      <a href="tel:+491727116747" className="text-sm text-gray-600 hover:text-[#E53935] transition-colors">
+                        مركز دمشق: <span dir="ltr">+491727116747</span>
                       </a>
                     </div>
                   </div>
@@ -228,7 +219,7 @@ export default function ContactPage() {
                   <div className="flex flex-col">
                     <p className="font-semibold text-gray-900">العنوان</p>
                     <address className="text-sm text-gray-600 not-italic">
-                      سرمدا, ادلب, سوريا
+                      سوريا - سرمدا | حلب | دمشق
                       <br />
                       مجموعة اللوزي وبركات التجارية
                     </address>
@@ -266,8 +257,8 @@ export default function ContactPage() {
                       />
                       {errors.companyName && (
                         <p id="companyName-error" className="text-sm text-red-600">
-                          {typeof errors.companyName.message === 'string' 
-                            ? errors.companyName.message 
+                          {typeof errors.companyName.message === 'string'
+                            ? errors.companyName.message
                             : 'خطأ في اسم الشركة'}
                         </p>
                       )}
@@ -286,8 +277,8 @@ export default function ContactPage() {
                       />
                       {errors.email && (
                         <p id="email-error" className="text-sm text-red-600">
-                          {typeof errors.email.message === 'string' 
-                            ? errors.email.message 
+                          {typeof errors.email.message === 'string'
+                            ? errors.email.message
                             : 'خطأ في البريد الإلكتروني'}
                         </p>
                       )}
@@ -306,8 +297,8 @@ export default function ContactPage() {
                     />
                     {errors.phone && (
                       <p id="phone-error" className="text-sm text-red-600">
-                        {typeof errors.phone.message === 'string' 
-                          ? errors.phone.message 
+                        {typeof errors.phone.message === 'string'
+                          ? errors.phone.message
                           : 'خطأ في رقم الهاتف'}
                       </p>
                     )}
@@ -326,8 +317,8 @@ export default function ContactPage() {
                     />
                     {errors.message && (
                       <p id="message-error" className="text-sm text-red-600">
-                        {typeof errors.message.message === 'string' 
-                          ? errors.message.message 
+                        {typeof errors.message.message === 'string'
+                          ? errors.message.message
                           : 'خطأ في الرسالة'}
                       </p>
                     )}
@@ -352,8 +343,8 @@ export default function ContactPage() {
                       </Label>
                       {errors.gdprConsent && (
                         <p id="gdpr-error" className="w-full text-sm text-red-600 mt-1">
-                          {typeof errors.gdprConsent.message === 'string' 
-                            ? errors.gdprConsent.message 
+                          {typeof errors.gdprConsent.message === 'string'
+                            ? errors.gdprConsent.message
                             : 'يجب الموافقة على معالجة البيانات الشخصية'}
                         </p>
                       )}
