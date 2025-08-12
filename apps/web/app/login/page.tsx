@@ -7,9 +7,9 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { safeToast } from "@/lib/utils"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Eye, EyeOff, Loader2 } from "lucide-react"
+import { Eye, EyeOff, Loader2, LogIn } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { memo, useCallback, useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
@@ -20,7 +20,56 @@ const loginSchema = z.object({
 
 type LoginFormData = z.infer<typeof loginSchema>
 
-export default function LoginPage() {
+interface PasswordInputProps {
+  register: any
+  errors: any
+  isSubmitting: boolean
+  showPassword: boolean
+  onTogglePassword: () => void
+}
+
+const PasswordInput = memo<PasswordInputProps>(({ 
+  register, 
+  errors, 
+  isSubmitting, 
+  showPassword, 
+  onTogglePassword 
+}) => (
+  <div className="space-y-2">
+    <Label htmlFor="password">كلمة المرور</Label>
+    <div className="relative">
+      <Input
+        id="password"
+        type={showPassword ? "text" : "password"}
+        {...register("password")}
+        disabled={isSubmitting}
+        placeholder="ادخل كلمة المرور"
+        aria-invalid={errors.password ? "true" : "false"}
+        aria-describedby={errors.password ? "password-error" : undefined}
+      />
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="absolute left-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+        onClick={onTogglePassword}
+        disabled={isSubmitting}
+        aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+      >
+        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+      </Button>
+    </div>
+    {errors.password && (
+      <p id="password-error" className="text-sm text-red-500" role="alert">
+        {errors.password.message}
+      </p>
+    )}
+  </div>
+))
+
+PasswordInput.displayName = "PasswordInput"
+
+const LoginPage = memo(() => {
   const [showPassword, setShowPassword] = useState(false)
   const { login } = useAuth()
   const router = useRouter()
@@ -29,6 +78,7 @@ export default function LoginPage() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
+    setError,
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -37,32 +87,52 @@ export default function LoginPage() {
     },
   })
 
-  const onSubmit = async (data: LoginFormData) => {
+  const togglePassword = useCallback(() => {
+    setShowPassword(prev => !prev)
+  }, [])
+
+  const onSubmit = useCallback(async (data: LoginFormData) => {
     try {
       await login(data.username, data.password)
+      safeToast('success', 'تم تسجيل الدخول بنجاح')
       router.push("/dashboard")
     } catch (err) {
-      safeToast('error', err instanceof Error ? err.message : "Login failed")
+      const errorMessage = err instanceof Error ? err.message : "فشل في تسجيل الدخول"
+      safeToast('error', errorMessage)
+      
+      // Set form errors for better UX
+      if (errorMessage.includes('username') || errorMessage.includes('اسم المستخدم')) {
+        setError('username', { message: 'اسم المستخدم غير صحيح' })
+      } else if (errorMessage.includes('password') || errorMessage.includes('كلمة المرور')) {
+        setError('password', { message: 'كلمة المرور غير صحيحة' })
+      }
     }
-  }
+  }, [login, router, setError])
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8" dir="rtl" lang="ar">
+    <div 
+      className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 py-12 px-4 sm:px-6 lg:px-8" 
+      dir="rtl" 
+      lang="ar"
+    >
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
-          <h2 className="mt-6 text-3xl font-extrabold text-gray-900">تسجيل الدخول إلى حسابك</h2>
+          <div className="mx-auto h-12 w-12 bg-gradient-to-r from-[#E53935] to-[#b71c1c] rounded-full flex items-center justify-center mb-4">
+            <LogIn className="h-6 w-6 text-white" />
+          </div>
+          <h1 className="text-3xl font-extrabold text-gray-900">تسجيل الدخول</h1>
           <p className="mt-2 text-sm text-gray-600">ادخل إلى لوحة تحكم الإدارة</p>
         </div>
 
-        <Card>
-          <CardHeader>
-            <div className="flex justify-between items-center">
-              <CardTitle>مرحباً بعودتك</CardTitle>
-            </div>
-            <CardDescription>أدخل بيانات الدخول للوصول إلى لوحة التحكم</CardDescription>
+        <Card className="shadow-xl border-0">
+          <CardHeader className="space-y-1">
+            <CardTitle className="text-2xl text-center">مرحباً بعودتك</CardTitle>
+            <CardDescription className="text-center">
+              أدخل بيانات الدخول للوصول إلى لوحة التحكم
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
               <div className="space-y-2">
                 <Label htmlFor="username">اسم المستخدم</Label>
                 <Input
@@ -72,52 +142,57 @@ export default function LoginPage() {
                   disabled={isSubmitting}
                   placeholder="ادخل اسم المستخدم"
                   aria-invalid={errors.username ? "true" : "false"}
+                  aria-describedby={errors.username ? "username-error" : undefined}
+                  autoComplete="username"
+                  autoFocus
                 />
                 {errors.username && (
-                  <p className="text-sm text-red-500">{errors.username.message}</p>
+                  <p id="username-error" className="text-sm text-red-500" role="alert">
+                    {errors.username.message}
+                  </p>
                 )}
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="password">كلمة المرور</Label>
-                <div className="relative">
-                  <Input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
-                    {...register("password")}
-                    disabled={isSubmitting}
-                    placeholder="ادخل كلمة المرور"
-                    aria-invalid={errors.password ? "true" : "false"}
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="absolute left-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                    onClick={() => setShowPassword(!showPassword)}
-                    disabled={isSubmitting}
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </Button>
-                </div>
-                {errors.password && (
-                  <p className="text-sm text-red-500">{errors.password.message}</p>
-                )}
-              </div>
+              <PasswordInput
+                register={register}
+                errors={errors}
+                isSubmitting={isSubmitting}
+                showPassword={showPassword}
+                onTogglePassword={togglePassword}
+              />
 
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
-                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                تسجيل الدخول
+              <Button 
+                type="submit" 
+                className="w-full bg-gradient-to-r from-[#E53935] to-[#b71c1c] hover:from-[#b71c1c] hover:to-[#E53935] transition-all duration-300" 
+                disabled={isSubmitting}
+                aria-describedby={isSubmitting ? "loading-message" : undefined}
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    جاري تسجيل الدخول...
+                  </>
+                ) : (
+                  <>
+                    <LogIn className="mr-2 h-4 w-4" />
+                    تسجيل الدخول
+                  </>
+                )}
               </Button>
+              
+              {isSubmitting && (
+                <p id="loading-message" className="text-sm text-gray-500 text-center" role="status">
+                  يرجى الانتظار...
+                </p>
+              )}
             </form>
-
-            <div className="mt-4 text-center text-sm text-gray-600">
-              <p>بيانات تجريبية:</p>
-              <p>اسم المستخدم: admin | كلمة المرور: password</p>
-            </div>
           </CardContent>
         </Card>
       </div>
     </div>
   )
-}
+})
+
+LoginPage.displayName = "LoginPage"
+
+export default LoginPage
