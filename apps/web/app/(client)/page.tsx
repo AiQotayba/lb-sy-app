@@ -19,7 +19,6 @@ export const metadata: Metadata = generateMetadata({
   ]),
   url: '/',
   type: 'website',
-  image: '/images/hero.png',
   locale: 'ar',
   alternateLocales: ['en']
 })
