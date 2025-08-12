@@ -4,7 +4,8 @@ import CategoryDetailContent from './category-detail-content'
 
 // Generate dynamic metadata for category detail page
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const { slug } = params
+  const { slug } = await params
+  console.log('slug', slug)
 
   try {
     const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_API}/public/categories/${slug}?page=1&limit=1&lang=ar`, {
@@ -65,10 +66,12 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   }
 }
 
-export default function CategoryDetailPage({ params }: { params: { slug: string } }) {
+export default async function CategoryDetailPage({ params }: { params: { slug: string } }) {
+  const { slug } = await params
+  console.log('slug', slug)
   return (
     <BusinessPageSEO>
-      <CategoryDetailContent params={params} />
+      <CategoryDetailContent slug={slug} />
     </BusinessPageSEO>
   )
 }

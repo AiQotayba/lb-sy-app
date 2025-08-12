@@ -50,11 +50,11 @@ interface CategoryResponse {
 }
 
 interface CategoryDetailContentProps {
-  params: { slug: string }
+  slug: string
 }
 
-export default function CategoryDetailContent({ params }: CategoryDetailContentProps) {
-  const { slug } = params
+export default function CategoryDetailContent({ slug }: CategoryDetailContentProps) {
+  console.log('slug', slug)
   const [searchTerm, setSearchTerm] = useState("")
   const [currentPage, setCurrentPage] = useState(1)
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("")
