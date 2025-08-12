@@ -94,7 +94,7 @@ export function PublicFooter() {
                   },
                   {
                     name: "مركز دمشق",
-                    phone: "+491727116747"
+                    phone: "+963 985 643 955"
                   }
                 ].map((item) => (
                   <div className="flex items-center gap-3 text-gray-300 group">

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
+  <ShortName>اللوزي وبركات</ShortName>
+  <Description>البحث في منتجات مجموعة اللوزي وبركات التجارية</Description>
+  <Tags>منتجات غذائية، طعام عربي، تجارة، توزيع</Tags>
+  <Url type="application/opensearchdescription+xml" rel="self" template="https://lb-sy.com/opensearch.xml"/>
+  <Url type="text/html" template="https://lb-sy.com/search?q={searchTerms}"/>
+  <Url type="application/x-suggestions+json" template="https://lb-sy.com/api/search/suggestions?q={searchTerms}"/>
+  <LongName>البحث في مجموعة اللوزي وبركات التجارية</LongName>
+  <Image height="16" width="16" type="image/x-icon">https://lb-sy.com/favicon.ico</Image>
+  <Image height="64" width="64" type="image/png">https://lb-sy.com/images/al-louzi-barakat-logo.png</Image>
+  <Query role="example" searchTerms="منتجات غذائية"/>
+  <Developer>مجموعة اللوزي وبركات التجارية</Developer>
+  <Attribution>© 2025 مجموعة اللوزي وبركات التجارية. جميع الحقوق محفوظة.</Attribution>
+  <SyndicationRight>open</SyndicationRight>
+  <AdultContent>false</AdultContent>
+  <Language>ar</Language>
+  <InputEncoding>UTF-8</InputEncoding>
+  <OutputEncoding>UTF-8</OutputEncoding>
+</OpenSearchDescription>

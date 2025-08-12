@@ -1,0 +1,12 @@
+/* TEAM */
+    Developer: AiQotayba
+    Contact: AiQotayba@gmail.com
+    From: idlib / syria
+
+/* SITE */
+    Last update: 2025/8/12
+    Language: العربية  
+    Doctype: HTML5
+    Standards: HTML5, CSS3, JavaScript ES6+, TypeScript
+    Components: Next.js, React, Tailwind CSS
+    Software: Node.js, pnpm

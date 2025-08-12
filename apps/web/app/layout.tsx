@@ -13,6 +13,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ar">
+      <head>
+        <link rel="favicon" href="/favicon.ico" />
+      </head>
       <body className={inter.className} dir="rtl">
         <Providers>{children}</Providers>
       </body>
