@@ -158,7 +158,7 @@ export function PublicFooter() {
         <div className="border-t border-[#E53935]/30 pt-8 text-center">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-gray-400 text-sm">
-              © 2024 مجموعة اللوزي وبركات التجارية. جميع الحقوق محفوظة.
+              © 2025 مجموعة اللوزي وبركات التجارية. جميع الحقوق محفوظة.
             </p>
           </div>
         </div>
