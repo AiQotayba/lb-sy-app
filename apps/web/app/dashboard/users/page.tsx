@@ -45,6 +45,7 @@ type UsersResponse = ApiResponse<User[]>
 
 export default function UsersPage() {
   const { user } = useAuth()
+  const User = user
   const searchInputRef = useRef<HTMLInputElement>(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("")
@@ -281,7 +282,7 @@ export default function UsersPage() {
                       <TableCell className="text-sm">{formatDate(user.lastLogin)}</TableCell>
                       <TableCell className="text-sm">{formatDate(user.createdAt)}</TableCell>
                       <TableCell className="text-right">
-                        {user?.role === "admin" && user.id !== user?.id && (
+                        {User?.role === "admin"  && (
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" className="h-8 w-8 p-0">
