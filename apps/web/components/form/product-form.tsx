@@ -180,8 +180,8 @@ export function ProductForm({
                             images={images}
                             onImageAdd={handleImageAdd}
                             onImageRemove={handleImageRemove}
-                            maxImages={5}
-                            maxSizeMB={3}
+                            maxImages={10}
+                            maxSizeMB={15}
                             aspectRatio="square"
                         />
                         {errors.images && <p className="text-red-500 text-sm">{errors.images.message}</p>}
