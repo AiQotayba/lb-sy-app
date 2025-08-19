@@ -172,7 +172,7 @@ Default language is English if not specified.
 - Images: JPG, JPEG, PNG, WebP, GIF
 
 ### Size Limits
-- Single file: 3MB maximum
+- Single file: 15MB maximum
 - Multiple files: 10 files maximum per request
 
 ### Processing
