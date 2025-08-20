@@ -15,7 +15,7 @@ export default function FeaturedProductsSection({ products, error, loading = fal
         <section className="container mx-auto px-4 max-w-7xl py-12" aria-labelledby="featured-products-heading">
             <div className="text-center mb-12">
                 <h2 id="featured-products-heading" className="text-3xl font-extrabold text-black mb-4" style={{ fontFamily: 'Tajawal, Cairo, sans-serif' }}>
-                    منتجاتنا
+                    منتجاتنا المميزة 
                 </h2>
                 <p className="text-gray-700 max-w-2xl mx-auto">
                     نقدم مجموعة متنوعة من المنتجات الغذائية العربية عالية الجودة المصنعة وفق أعلى المعايير الدولية.
