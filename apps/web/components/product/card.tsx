@@ -3,6 +3,8 @@ import { Package, Star } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
+import Image from "next/image";
+import { cn } from "@/lib/utils";
 
 interface Product {
     _id?: string;
@@ -72,11 +74,16 @@ export default function ProductCard({ product }: { product: Product }) {
                 {/* Image Container - 4x4 aspect ratio */}
                 <div className="relative aspect-[4/4] overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200">
                     {/* Product Image */}
-                    <img
+                    <Image
                         src={!imageError && (product.image || (product.images && product.images[0])) ? (product.image || product.images![0]) : "/placeholder.svg"}
                         alt={getLocalizedText(product.name)}
-                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
+                        className={cn(
+                            "w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out",
+                            // "max-w-[150px] max-h-[150px]"
+                        )}
                         onError={handleImageError}
+                        width={150}
+                        height={150}
                     />
 
                     {/* Featured badge */}

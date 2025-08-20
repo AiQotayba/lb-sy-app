@@ -13,6 +13,7 @@ export interface IProduct extends Document {
   category: Types.ObjectId
   price: any
   images: string[]
+  viewHome: boolean
   createdAt: Date
   updatedAt: Date
 }
@@ -73,7 +74,11 @@ const ProductSchema = new Schema<IProduct>(
     price: {
       type: String,
       default: 0
-    }
+    },
+    viewHome: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,
@@ -96,7 +101,7 @@ ProductSchema.path("images").validate(
 ProductSchema.post("save", async (doc) => {
   try {
     const Category = model("Category")
-    await Category.findByIdAndUpdate(doc.category, {
+    await Category.findByIdAndUpdate(doc.get("category"), {
       $addToSet: { products: doc._id },
     })
   } catch (error) {
@@ -109,7 +114,7 @@ ProductSchema.post("findOneAndDelete", async (doc) => {
   if (doc) {
     try {
       const Category = model("Category")
-      await Category.findByIdAndUpdate(doc.category, {
+      await Category.findByIdAndUpdate(doc.get("category"), {
         $pull: { products: doc._id },
       })
     } catch (error) {

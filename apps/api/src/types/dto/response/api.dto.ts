@@ -26,4 +26,5 @@ export interface ProductQuery extends PaginationQuery {
   category?: string
   featured?: boolean
   search?: string
+  viewHome?: boolean
 }

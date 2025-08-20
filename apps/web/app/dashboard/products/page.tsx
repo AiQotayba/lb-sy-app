@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import useApi from "@/hooks/useApi"
 import { getErrorMessage, safeToast } from "@/lib/utils"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Edit, Eye, Loader2, MoreHorizontal, Plus, Search, Trash, XCircle } from "lucide-react"
+import { Edit, Eye, EyeOff, Loader2, MoreHorizontal, Plus, Search, Trash, XCircle } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 
@@ -86,7 +86,7 @@ export default function ProductsPage() {
     }
   })
 
-  const { data, isLoading, error } = useQuery<ProductsResponse>({
+  const { data, isLoading, error , refetch} = useQuery<ProductsResponse>({
     queryKey: ["products", currentPage, debouncedSearchTerm],
     queryFn: async (): Promise<ProductsResponse> => {
       const response = await api.get<ProductsResponse>(
@@ -124,6 +124,11 @@ export default function ProductsPage() {
     if (window.confirm("هل أنت متأكد أنك تريد حذف هذا المنتج؟")) {
       deleteMutation.mutate(productId)
     }
+  }
+
+  const handleToggleViewHome = async (product: Product) => {
+    await api.put<ApiResponse<null>>(`/admin/products/${product.id}/view-home` , { viewHome: !product.viewHome })
+    refetch()
   }
 
   const formatDate = (dateString: string) => {
@@ -247,6 +252,13 @@ export default function ProductsPage() {
                                 <Edit className="h-4 w-4" />
                                 تعديل
                               </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem asChild className="flex items-center gap-2 flex-row-reverse">
+                              <Button variant="ghost" className="" onClick={() => handleToggleViewHome(product)}>
+                              {product.viewHome}
+                                {product.viewHome ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                {product.viewHome ? "إخفاء من الصفحة الرئيسية" : " عرض في الصفحة الرئيسية"}
+                              </Button>
                             </DropdownMenuItem>
                             <DropdownMenuItem className="flex items-center gap-2 text-red-600 flex-row-reverse"
                               onClick={() => handleDeleteProduct(product.id)}

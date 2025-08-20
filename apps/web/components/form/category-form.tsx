@@ -81,7 +81,7 @@ export function CategoryForm({
                     onImageAdd={handleImageAdd}
                     onImageRemove={handleImageRemove}
                     maxImages={1}
-                    maxSizeMB={3}
+                    maxSizeMB={15}
                     aspectRatio="video"
                 />
                 {errors.image && <p className="text-red-500 text-sm">{errors.image.message}</p>}

@@ -173,6 +173,18 @@ router
   .put(requireAdminOrEditor, validateRequest({ params: mongoIdSchema, body: UpdateProductRequestSchema }), ProductController.updateProduct)
   .delete(requireAdmin, validateRequest({ params: mongoIdSchema }), ProductController.deleteProduct)
 
+/**
+ * @route   PATCH /api/admin/products/:id/view-home
+ * @desc    Toggle viewHome status
+ * @access  Private (Admin/Editor)
+ */
+
+router.put(
+  "/products/:id/view-home",
+  requireAdminOrEditor,
+  validateRequest({ params: mongoIdSchema }),
+  ProductController.toggleViewHome,
+)
 // ==================== CATEGORY MANAGEMENT ROUTES ====================
 
 // Slug validation schema for category routes

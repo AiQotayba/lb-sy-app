@@ -97,7 +97,7 @@ export function PublicFooter() {
                     phone: "+963 985 643 955"
                   }
                 ].map((item) => (
-                  <div className="flex items-center gap-3 text-gray-300 group">
+                  <div className="flex items-center gap-3 text-gray-300 group" key={item.name}>
                     <div className="bg-gradient-to-r from-[#E53935]/20 to-[#b71c1c]/20 rounded-full p-2 group-hover:scale-110 transition-transform duration-300">
                       <Phone className="h-4 w-4 text-[#E53935]" />
                     </div>

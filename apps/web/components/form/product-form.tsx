@@ -13,6 +13,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2, Save } from "lucide-react"
 import { useEffect } from "react"
 import { Controller, useForm } from "react-hook-form"
+import { Switch } from "../ui/switch"
 
 type ProductFormValues = any
 
@@ -173,7 +174,13 @@ export function ProductForm({
                         </div>
 
                     </div>
-
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-2 flex flex-col gap-2">
+                            <Label htmlFor="viewHome">عرض المنتج في الصفحة الرئيسية</Label>
+                            <Switch id="viewHome" checked={watch("viewHome")} onCheckedChange={(checked) => setValue("viewHome", checked)} />
+                            {errors.viewHome && <p className="text-red-500 text-sm">{errors.viewHome.message}</p>}
+                        </div>
+                    </div>
                     <div className="space-y-2">
                         <Label>صور المنتج</Label>
                         <ImageUpload

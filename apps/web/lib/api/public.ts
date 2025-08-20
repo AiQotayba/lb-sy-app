@@ -19,7 +19,7 @@ export interface CategoriesResponse {
 export const publicApi = {
   // جلب المنتجات المميزة
   getFeaturedProducts: async (limit: number = 6): Promise<ProductsResponse> => {
-    const response = await fetch(`${BASE_API}/public/products?limit=${limit}`)
+    const response = await fetch(`${BASE_API}/public/products?limit=${limit}&viewHome=true`)
     if (!response.ok) {
       throw new Error('فشل في تحميل المنتجات')
     }

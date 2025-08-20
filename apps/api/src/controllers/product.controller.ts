@@ -12,7 +12,7 @@ import type { Request, Response } from "express"
 export class ProductController {
   // Public: Get all products with filtering and pagination
   static getProducts = asyncHandler(async (req: Request<{ lang: any }, {}, {}, ProductQuery>, res: Response) => {
-    const { category, search } = req.query
+    const { category, search , viewHome } = req.query
     const { page, limit, skip, sort } = PaginationUtil.getPaginationOptions(req.query)
 
     const lang = req.lang as keyof LocalizedString
@@ -21,6 +21,8 @@ export class ProductController {
     const filter: any = {}
 
     if (category && SecurityUtil.isValidObjectId(category)) filter.category = category
+
+    if (viewHome) filter.viewHome = viewHome
 
     // Add text search if provided
     if (search) {
@@ -46,6 +48,7 @@ export class ProductController {
       category: product.category,
       images: product.images,
       price: product.price,
+      viewHome: product.viewHome,
       createdAt: product.createdAt,
       updatedAt: product.updatedAt,
     }))
@@ -67,11 +70,8 @@ export class ProductController {
       .populate("category", `name slug image description `)
       .lean()
 
-    if (!product) {
-      throw new NotFoundError("Product")
-    }
-
-
+    if (!product) throw new NotFoundError("Product")
+    
     ApiResponseUtil.success(res, product, "Product retrieved successfully")
   })
 
@@ -188,6 +188,15 @@ export class ProductController {
     ApiResponseUtil.paginated(res, products, page, limit, total, "Products retrieved successfully")
   })
 
-  // Admin: Toggle featured status
+  // Admin: Toggle viewHome status
+  static toggleViewHome = asyncHandler(async (req: Request<{ id: string }>, res: Response) => {
+    const { id } = req.params
+    const { viewHome } = req.body
+    console.log(viewHome , id);
+    
 
+    const product = await Product.findByIdAndUpdate(id, { viewHome }, { new: true })
+
+    ApiResponseUtil.success(res, product, "ViewHome status updated successfully")
+  })
 }

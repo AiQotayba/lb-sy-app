@@ -2,6 +2,7 @@ import { ArrowLeft, Package } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { Category } from "./types"
+import { cn } from "@/lib/utils"
 
 interface CategoryCardProps {
     category: Category
@@ -36,8 +37,12 @@ export default function CategoryCard({
                             src={category.image || "/images/placeholder.png"}
                             alt={category.name}
                             width={140}
-                            height={140}
-                            className="mx-auto object-cover rounded-full border-4 border-white shadow-lg group-hover:scale-110 transition-transform duration-300"
+                            height={140} 
+                            className={cn(
+                                "mx-auto object-cover rounded-full border-4 border-white shadow-lg group-hover:scale-110",
+                                "max-w-[140px] max-h-[140px]",
+                                "transition-transform duration-300"
+                            )}
                         />
                     </div>
 

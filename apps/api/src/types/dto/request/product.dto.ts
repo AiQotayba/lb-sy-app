@@ -14,6 +14,7 @@ export const CreateProductRequestSchema = z.object({
   isFeatured: z.boolean().optional(),
   // Accept number or string from clients, store/validate as string
   price: z.coerce.string().optional(),
+  viewHome: z.boolean().optional(),
 })
 
 export const UpdateProductRequestSchema = CreateProductRequestSchema.partial()

@@ -31,7 +31,7 @@ export default function HomeContent() {
 
       {/* Featured Products Section */}
       <FeaturedProductsSection
-        products={products}
+        products={products.filter((product) => product.viewHome)}
         error={!!productsError}
         loading={productsLoading}
       />

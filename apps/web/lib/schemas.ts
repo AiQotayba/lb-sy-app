@@ -9,6 +9,7 @@ export const productSchema = z
     images: z.array(z.string()).min(1, "At least one image is required.").max(5, "Maximum 5 images allowed."),
     // Accept number from input and coerce to string to match backend model
     price: z.coerce.string().optional(),
+    viewHome: z.boolean().optional(),
   })
   .superRefine((data, ctx) => {
     const en = (data.description?.en ?? "").trim()

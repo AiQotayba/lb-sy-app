@@ -14,13 +14,16 @@
     "**/node_modules": true,
     "apps/web/app/page.tsx": true,
     "apps/web/components/ui": true,
-    "apps/web/.next": true
+    "apps/web/.next": true,
+    "apps/web/node_modules": true,
+    "apps/web/app/api/public/contact": true
   },
   "hide-files.files": [
     "apps/web/app/page.tsx",
     "apps/web/components/ui",
     "apps/web/.next",
-    "apps/web/node_modules"
+    "apps/web/node_modules",
+    "apps/web/app/api/public/contact"
   ],
   
   "editor.codeActionsOnSave": {
