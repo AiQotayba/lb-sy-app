@@ -33,14 +33,7 @@ export const createApp = (): Application => {
     }),
   )
 
-  // CORS configuration
-  const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(",") || [
-    "http://localhost:3000",
-    "https://lb-sy.com",
-    "https://www.lb-sy.com",
-    "http://104.28.244.147:3000",
-    "http://148.230.118.197:3000",
-  ]
+  // CORS configuration 
   app.use(
     cors({
       origin: true, // Allow all origins
@@ -52,8 +45,8 @@ export const createApp = (): Application => {
 
   // ==================== BODY PARSING MIDDLEWARE ====================
 
-  app.use(express.json({ limit: "10mb" }))
-  app.use(express.urlencoded({ extended: true, limit: "10mb" }))
+  app.use(express.json({ limit: "20mb" }))
+  app.use(express.urlencoded({ extended: true, limit: "20mb" }))
 
   // ==================== STATIC FILES ====================
 

@@ -3,6 +3,16 @@
 import { AboutSection, CategoriesSection, ContactSection, FeaturedProductsSection, HeroSection } from "@/components/public"
 import { usePublicData } from "@/hooks/usePublicData"
 
+interface Product {
+  _id: string
+  name: {
+    en: string
+    ar: string
+  }
+  image?: string
+  viewHome: boolean
+}
+
 export default function HomeContent() {
   const {
     products,
@@ -31,7 +41,7 @@ export default function HomeContent() {
 
       {/* Featured Products Section */}
       <FeaturedProductsSection
-        products={products.filter((product) => product.viewHome)}
+        products={products.filter((product: any) => product.viewHome)}
         error={!!productsError}
         loading={productsLoading}
       />

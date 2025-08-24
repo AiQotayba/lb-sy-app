@@ -31,6 +31,7 @@ interface Product {
   price: number
   createdAt: string
   updatedAt: string
+  viewHome: boolean
 }
 
 interface PaginationData {
@@ -255,9 +256,9 @@ export default function ProductsPage() {
                             </DropdownMenuItem>
                             <DropdownMenuItem asChild className="flex items-center gap-2 flex-row-reverse">
                               <Button variant="ghost" className="" onClick={() => handleToggleViewHome(product)}>
-                              {product.viewHome}
-                                {product.viewHome ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                                {product.viewHome ? "إخفاء من الصفحة الرئيسية" : " عرض في الصفحة الرئيسية"}
+                              {product?.viewHome}
+                                {product?.viewHome ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                {product?.viewHome ? "إخفاء من الصفحة الرئيسية" : " عرض في الصفحة الرئيسية"}
                               </Button>
                             </DropdownMenuItem>
                             <DropdownMenuItem className="flex items-center gap-2 text-red-600 flex-row-reverse"

@@ -17,7 +17,7 @@ const imageFilter = (req: Request, file: Express.Multer.File, cb: FileFilterCall
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: Number.parseInt(process.env.MAX_FILE_SIZE || "15728640"), // 15MB default
+    fileSize: Number.parseInt(process.env.MAX_FILE_SIZE || "20971520"), // 20MB default
     files: 10, // Maximum 10 files
   },
   fileFilter: imageFilter,
@@ -39,7 +39,7 @@ export const handleMulterError = (error: any, req: Request, res: any, next: any)
         success: false,
         error: {
           code: "FILE_TOO_LARGE",
-            message: "File size exceeds the maximum limit of 15MB",
+            message: "File size exceeds the maximum limit of 20MB",
         },
       })
     }
