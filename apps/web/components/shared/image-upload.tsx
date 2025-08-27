@@ -34,6 +34,11 @@ export function ImageUpload({
     const formData = new FormData()
     formData.append("image", file)
     const url = process.env.NEXT_PUBLIC_BASE_API
+    
+    if (!url) {
+      throw new Error("API base URL is not configured")
+    }
+    
     const response = await fetch(`${url}/admin/upload/image`, {
       method: "POST",
       body: formData,
@@ -42,7 +47,20 @@ export function ImageUpload({
       },
     })
 
+    if (!response.ok) {
+      throw new Error(`Upload failed: ${response.status} ${response.statusText}`)
+    }
+
     const result = await response.json()
+    
+    if (!result || typeof result !== 'object') {
+      throw new Error("Invalid response format from server")
+    }
+    
+    if (!result.data || !result.data.url) {
+      throw new Error("Response missing image URL")
+    }
+    
     return result.data.url
   }
 
