@@ -1,8 +1,9 @@
+import { cn } from "@/lib/utils"
 import { ArrowLeft, Package } from "lucide-react"
+import { useLocale, useTranslations } from "next-intl"
 import Image from "next/image"
 import Link from "next/link"
 import { Category } from "./types"
-import { cn } from "@/lib/utils"
 
 interface CategoryCardProps {
     category: Category
@@ -19,6 +20,8 @@ export default function CategoryCard({
     showArrow = true,
     showProductCount = true
 }: CategoryCardProps) {
+    const t = useTranslations('categories')
+    const locale = useLocale() as "en" | "ar"
     return (
         <Link
             href={`/categories/${category.slug}`}
@@ -35,9 +38,9 @@ export default function CategoryCard({
                     <div className="relative">
                         <Image
                             src={category.image || "/images/placeholder.png"}
-                            alt={category.name}
+                            alt={category.name[locale]}
                             width={140}
-                            height={140} 
+                            height={140}
                             className={cn(
                                 "mx-auto object-cover rounded-full border-4 border-white shadow-lg group-hover:scale-110",
                                 "max-w-[140px] max-h-[140px]",
@@ -57,13 +60,13 @@ export default function CategoryCard({
                 {/* Content */}
                 <div className="space-y-3">
                     <h3 className="font-bold text-xl text-black group-hover:text-[#E53935] transition-colors duration-300">
-                        {category.name}
+                        {category.name[locale]}
                     </h3>
 
                     {showProductCount && (
-                        <div className="flex items-center justify-center gap-2 text-[#E53935] text-sm font-medium">
+                        <div className="flex items-center justify-center gap-2 text-[#E53935] text-sm font-medium ltr:flex-row-reverse" >
                             <Package className="w-4 h-4" />
-                            <span>{category.productCount} منتج</span>
+                            <span>{category.productCount} {t('products')}</span>
                         </div>
                     )}
 
@@ -71,7 +74,7 @@ export default function CategoryCard({
                     {showArrow && (
                         <div className="flex justify-center mt-4">
                             <div className="w-8 h-8 bg-gradient-to-r from-[#E53935] to-[#b71c1c] rounded-full flex items-center justify-center text-white group-hover:scale-110 transition-transform duration-300">
-                                <ArrowLeft className="w-4 h-4" />
+                                <ArrowLeft className={"w-4 h-4" + (locale === 'en' ? ' rotate-180' : '')} />
                             </div>
                         </div>
                     )}

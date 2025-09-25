@@ -72,7 +72,6 @@ export default function EditUserPage() {
   })
 
   const onSubmit = async (data: EditUserFormValues) => {
-    console.log(data);
 
     try {
       const userToUpdate = {

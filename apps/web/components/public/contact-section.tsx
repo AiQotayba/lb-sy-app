@@ -1,13 +1,17 @@
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Mail, MessageSquare, Phone, Send, Star, Users, Zap } from "lucide-react"
+import { useLocale, useTranslations } from "next-intl"
 import Link from "next/link"
 
 export default function ContactSection() {
+    const t = useTranslations('contacts')
+    const locale = useLocale()
     return (
         <section
-            className="py-20 relative overflow-hidden"
+            className="py-20 relative overflow-hidden "
             aria-labelledby="interest-heading"
+            dir={locale === 'ar' ? 'rtl' : 'ltr'}
         >
             {/* Background Decorative Elements */}
             <div className="absolute inset-0 bg-gradient-to-br from-orange-50 via-white to-red-50"></div>
@@ -17,17 +21,17 @@ export default function ContactSection() {
             <div className="container mx-auto px-4 max-w-6xl relative">
                 {/* Main Content */}
                 <div className="text-center mb-12">
-                    <div className="inline-flex items-center gap-2 bg-gradient-to-r from-[#E53935]/10 to-[#b71c1c]/10 rounded-full px-6 py-3 border border-[#E53935]/20 mb-6">
+                    <div className="inline-flex items-center gap-2 bg-gradient-to-r from-[#E53935]/10 to-[#b71c1c]/10 rounded-full px-6 py-3 border border-[#E53935]/20 mb-6 ltr:flex-row-reverse">
                         <MessageSquare className="h-5 w-5 text-[#E53935]" />
-                        <span className="text-sm font-bold text-[#E53935]">تواصل معنا</span>
+                        <span className="text-sm font-bold text-[#E53935]">{t('contact')}</span>
                     </div>
 
                     <h2 id="interest-heading" className="text-4xl md:text-5xl font-bold text-gray-900 mb-6 leading-tight" style={{ fontFamily: 'Tajawal, Cairo, sans-serif' }}>
-                        مهتم بمنتجاتنا؟
+                        {t('title')}
                     </h2>
 
                     <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
-                        تواصل معنا اليوم للحصول على عروض أسعار خاصة وعينات من منتجاتنا عالية الجودة
+                        {t('description')}
                     </p>
                 </div>
 
@@ -39,7 +43,7 @@ export default function ContactSection() {
                             <div className="space-y-6">
                                 <div className="space-y-4">
                                     <h3 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">
-                                        لماذا تختار مجموعة اللوزي وبركات؟
+                                        {t('whyChooseUs')}
                                     </h3>
 
                                     <div className="space-y-4">
@@ -48,8 +52,8 @@ export default function ContactSection() {
                                                 <Star className="h-5 w-5 text-[#E53935]" />
                                             </div>
                                             <div>
-                                                <div className="font-semibold text-gray-900">جودة عالية</div>
-                                                <div className="text-sm text-gray-600">منتجات عضوية 100%</div>
+                                                <div className="font-semibold text-gray-900">{t('highQuality')}</div>
+                                                <div className="text-sm text-gray-600">{t('organicProducts')}</div>
                                             </div>
                                         </div>
 
@@ -58,8 +62,8 @@ export default function ContactSection() {
                                                 <Zap className="h-5 w-5 text-[#E53935]" />
                                             </div>
                                             <div>
-                                                <div className="font-semibold text-gray-900">استجابة سريعة</div>
-                                                <div className="text-sm text-gray-600">خلال 24 ساعة</div>
+                                                <div className="font-semibold text-gray-900">{t('fastResponse')}</div>
+                                                <div className="text-sm text-gray-600">{t('within24Hours')}</div>
                                             </div>
                                         </div>
 
@@ -68,8 +72,8 @@ export default function ContactSection() {
                                                 <Users className="h-5 w-5 text-[#E53935]" />
                                             </div>
                                             <div>
-                                                <div className="font-semibold text-gray-900">خدمة عملاء متميزة</div>
-                                                <div className="text-sm text-gray-600">دعم متواصل</div>
+                                                <div className="font-semibold text-gray-900">{t('excellentCustomerService')}</div>
+                                                <div className="text-sm text-gray-600">{t('continuousSupport')}</div>
                                             </div>
                                         </div>
                                     </div>
@@ -79,11 +83,11 @@ export default function ContactSection() {
                             {/* Right Side - CTA Buttons */}
                             <div className="space-y-6">
                                 <div className="text-center lg:text-right">
-                                    <h4 className="text-xl font-bold text-gray-900 mb-4">
-                                        اختر طريقة التواصل المفضلة لديك
+                                    <h4 className="text-xl font-bold text-gray-900 mb-4 text-start">
+                                        {t('chooseContactMethod')}
                                     </h4>
-                                    <p className="text-gray-600 mb-6">
-                                        نحن هنا لمساعدتك في العثور على أفضل المنتجات
+                                    <p className="text-gray-600 mb-6 text-start">
+                                        {t('weAreHereToHelpYouFindTheBestProducts')}
                                     </p>
                                 </div>
 
@@ -95,7 +99,7 @@ export default function ContactSection() {
                                     >
                                         <Link href="/contact" className="flex items-center justify-center gap-2">
                                             <Mail className="h-5 w-5" />
-                                            إرسال رسالة
+                                            {t('sendMessage')}
                                         </Link>
                                     </Button>
 
@@ -107,7 +111,7 @@ export default function ContactSection() {
                                     >
                                         <Link href="tel:+905353722571" className="flex items-center justify-center gap-2">
                                             <Phone className="h-5 w-5" />
-                                            اتصل بنا الآن
+                                            {t('callUsNow')}
                                         </Link>
                                     </Button>
 
@@ -119,7 +123,7 @@ export default function ContactSection() {
                                     >
                                         <Link href="mailto:info@allouzibaraka.com" className="flex items-center justify-center gap-2">
                                             <Send className="h-5 w-5" />
-                                            إرسال بريد إلكتروني
+                                            {t('sendEmail')}
                                         </Link>
                                     </Button>
                                 </div>

@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { ArrowLeft, FolderOpen, Loader2, Package, Search } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -28,7 +29,10 @@ function CategoryCardSkeleton() {
 
 interface Category {
   id: string
-  name: string
+  name: {
+    en: string
+    ar: string
+  }
   slug: string
   image?: string
   productCount: number
@@ -51,7 +55,9 @@ interface CategoriesResponse {
 export default function CategoriesContent() {
   const [searchTerm, setSearchTerm] = useState("")
   const itemsPerPage = 12
-
+  const t = useTranslations('categories')
+  const tProductDetail = useTranslations('productDetail')
+  const locale = useLocale()
   const { data, isLoading, error, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey: ['categories', searchTerm],
     queryFn: async ({ pageParam = 1 }) => {
@@ -111,16 +117,15 @@ export default function CategoriesContent() {
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-2 bg-gradient-to-r from-[#E53935] to-[#b71c1c] text-white px-4 py-2 rounded-full text-sm font-bold shadow-lg mb-6">
             <Package className="w-4 h-4" />
-            <span>فئات المنتجات</span>
+            <span>{t('title')}</span>
           </div>
-          
-          <h1 className="text-4xl md:text-5xl font-extrabold text-black mb-6" 
-              style={{ fontFamily: 'Tajawal, Cairo, sans-serif' }}>
-            فئات منتجاتنا
+
+          <h1 className="text-4xl md:text-5xl font-extrabold text-black mb-6"
+            style={{ fontFamily: 'Tajawal, Cairo, sans-serif' }}>
+            {t('title')}
           </h1>
           <p className="text-gray-700 text-lg md:text-xl max-w-3xl mx-auto leading-relaxed">
-            اكتشف مجموعتنا المتنوعة من المنتجات الغذائية العربية عالية الجودة، 
-            مصنفة بعناية لتسهيل عملية البحث والاختيار
+            {t('description')}
           </p>
         </div>
 
@@ -129,18 +134,18 @@ export default function CategoriesContent() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-[#E53935]">
               <Search className="h-5 w-5" />
-              البحث في الفئات
+              {t('search')}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="relative max-w-md mx-auto">
               <Search className="absolute right-3 top-3 h-4 w-4 text-gray-400" />
               <Input
-                placeholder="ابحث في الفئات..."
+                placeholder={t('searchPlaceholder')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-4 pr-10 text-right"
-                dir="rtl"
+                className="pl-4 pr-10 text-start"
+                dir={locale === 'ar' ? 'rtl' : 'ltr'}
               />
             </div>
           </CardContent>
@@ -151,14 +156,14 @@ export default function CategoriesContent() {
           {isLoading
             ? Array.from({ length: itemsPerPage }).map((_, i) => <CategoryCardSkeleton key={i} />)
             : categories.map((category) => category.productCount > 0 && (
-                <CategoryCard 
-                  key={category.id}
-                  category={category}
-                  showBadge={true}
-                  showArrow={true}
-                  showProductCount={true}
-                />
-              ))}
+              <CategoryCard
+                key={category.id}
+                category={category}
+                showBadge={true}
+                showArrow={true}
+                showProductCount={true}
+              />
+            ))}
         </div>
 
         {/* No Results */}
@@ -167,15 +172,15 @@ export default function CategoriesContent() {
             <div className="bg-white rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-6 shadow-lg">
               <FolderOpen className="h-10 w-10 text-[#E53935]" />
             </div>
-            <h3 className="text-2xl font-bold text-gray-900 mb-4">لم يتم العثور على فئات</h3>
+            <h3 className="text-2xl font-bold text-gray-900 mb-4">{t('noCategories')}</h3>
             <p className="text-gray-600 mb-6 max-w-md mx-auto">
-              جرب تعديل معايير البحث أو استخدم كلمات مختلفة
+              {t('noCategoriesDescription')}
             </p>
-            <Button 
+            <Button
               onClick={() => setSearchTerm("")}
               className="bg-gradient-to-r from-[#E53935] to-[#b71c1c] hover:from-[#b71c1c] hover:to-[#E53935] text-white font-bold px-6 py-3 rounded-full transition-all duration-300 transform hover:scale-105"
             >
-              مسح البحث
+              {t('clearSearch')}
             </Button>
           </div>
         )}
@@ -186,15 +191,15 @@ export default function CategoriesContent() {
             <div className="bg-red-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-6">
               <span className="text-3xl">❌</span>
             </div>
-            <h3 className="text-2xl font-bold text-gray-900 mb-4">حدث خطأ</h3>
+            <h3 className="text-2xl font-bold text-gray-900 mb-4">{t('error')}</h3>
             <p className="text-gray-600 mb-6">
-              فشل في تحميل الفئات. يرجى المحاولة مرة أخرى.
+              {t('errorDescription')}
             </p>
-            <Button 
+            <Button
               onClick={() => window.location.reload()}
               className="bg-gradient-to-r from-[#E53935] to-[#b71c1c] hover:from-[#b71c1c] hover:to-[#E53935] text-white font-bold px-6 py-3 rounded-full transition-all duration-300 transform hover:scale-105"
             >
-              إعادة المحاولة
+              {t('retry')}
             </Button>
           </div>
         )}
@@ -205,7 +210,7 @@ export default function CategoriesContent() {
             {isFetchingNextPage && (
               <div className="flex items-center justify-center gap-3">
                 <Loader2 className="h-6 w-6 animate-spin text-[#E53935]" />
-                <span className="text-gray-600">جاري تحميل المزيد...</span>
+                <span className="text-gray-600">{t('loadingMore')}</span>
               </div>
             )}
           </div>
@@ -213,12 +218,12 @@ export default function CategoriesContent() {
 
         {/* Back to Home */}
         <div className="text-center mt-16">
-          <Link 
+          <Link
             href="/"
-            className="inline-flex items-center gap-3 bg-white hover:bg-gray-50 text-[#E53935] font-bold px-6 py-3 rounded-full border-2 border-[#E53935] transition-all duration-300 transform hover:scale-105 shadow-lg"
+            className="flex rtl:flex-row-reverse w-max mx-auto items-center gap-3 bg-white hover:bg-gray-50 text-[#E53935] font-bold px-6 py-3 rounded-full border-2 border-[#E53935] transition-all duration-300 transform hover:scale-105 shadow-lg"
           >
-            <ArrowLeft className="w-5 h-5" />
-            <span>العودة للرئيسية</span>
+            <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
+            <span>{t('backToHome')}</span>
           </Link>
         </div>
       </div>

@@ -3,11 +3,13 @@
 import { useAuth } from "@/components/providers/auth-provider"
 import { Button } from "@/components/ui/button"
 import { LogOut, Menu } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
 import { DashboardSidebar } from "./sidebar"
 
 export function DashboardHeader() {
   const { user, logout } = useAuth()
+  const t = useTranslations('navigation')
 
   return (
     <div className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8">

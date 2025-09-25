@@ -8,6 +8,8 @@ import Link from "next/link"
 import { useCallback, useEffect, useRef, useState } from "react"
 
 import ProductCard from "@/components/product/card"
+import { cn } from "@/lib/utils"
+import { useLocale, useTranslations } from "next-intl"
 
 interface Category {
   id: string
@@ -59,6 +61,8 @@ export default function ProductsContent() {
   const [hasMore, setHasMore] = useState(true)
   const [isVisible, setIsVisible] = useState(false)
   const itemsPerPage = 12
+  const t = useTranslations('products')
+  const locale = useLocale()
 
   const observerRef = useRef<HTMLDivElement | null>(null)
   const intersectionObserver = useRef<IntersectionObserver | null>(null)
@@ -182,7 +186,7 @@ export default function ProductsContent() {
   }, [hasMore, loading, loadingMore, fetchProducts])
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-orange-50 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-orange-50 relative overflow-hidden" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
       {/* Background decorative elements */}
       <div className="absolute inset-0 opacity-30" style={{
         backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23E53935' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
@@ -190,13 +194,13 @@ export default function ProductsContent() {
 
       <div className="container mx-auto px-4 py-8 max-w-7xl relative">
         {/* Breadcrumb */}
-        <div className={`flex items-center gap-2 text-sm text-gray-600 mb-6 transition-all duration-1000 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0'}`} dir="rtl">
+        <div className={`flex items-center gap-2 text-sm text-gray-600 mb-6 transition-all duration-1000 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0'}`} >
           <Link href="/" className="hover:text-[#E53935] flex items-center gap-1 transition-colors">
             <Home className="w-4 h-4" />
-            الرئيسية
+            {t('home')}
           </Link>
-          <ChevronLeft className="w-4 h-4" />
-          <span className="text-gray-900 font-medium">المنتجات</span>
+          <ChevronLeft className="w-4 h-4 ltr:rotate-180" />
+          <span className="text-gray-900 font-medium">{t('products')}</span>
         </div>
 
         {/* Header Section */}
@@ -207,16 +211,15 @@ export default function ProductsContent() {
               <div className="inline-flex items-center gap-2 bg-gradient-to-r from-[#E53935] to-[#b71c1c] text-white px-6 py-3 rounded-full text-sm font-bold shadow-lg mb-6">
                 <Package className="w-5 h-5" />
                 <Sparkles className="w-4 h-4" />
-                <span>منتجاتنا</span>
+                <span>{t('products')}</span>
               </div>
 
               <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-6 bg-gradient-to-r from-red-600 to-orange-600 bg-clip-text text-transparent"
                 style={{ fontFamily: 'Tajawal, Cairo, sans-serif' }}>
-                منتجاتنا المميزة
+                {t('featuredProducts')}
               </h1>
               <p className="text-gray-700 text-lg md:text-xl max-w-3xl mx-auto leading-relaxed">
-                اكتشف مجموعتنا المتنوعة من المنتجات الغذائية العربية عالية الجودة،
-                مصنعة بأعلى معايير الجودة العالمية
+                {t('featuredProductsDescription')}
               </p>
             </div>
           </div>
@@ -227,25 +230,25 @@ export default function ProductsContent() {
           <CardHeader className="bg-gradient-to-r from-red-50 to-orange-50">
             <CardTitle className="flex items-center gap-2 text-[#E53935]">
               <Filter className="h-5 w-5" />
-              البحث في المنتجات
+              {t('searchProducts')}
             </CardTitle>
           </CardHeader>
-          <CardContent className="bg-white">
+          <CardContent className="bg-white !p-6">
             <div className="flex items-center gap-4">
               {/* Search */}
               <div className="relative flex-1">
                 <Search className="absolute right-3 top-3 h-5 w-5 text-gray-400" />
                 <Input
-                  placeholder="ابحث في المنتجات بالاسم أو الوصف..."
+                  placeholder={t('searchProductsPlaceholder')}
                   onChange={(e) => handleSearch(e.target.value)}
-                  className="pr-12 text-right bg-white/70 border-gray-200 focus:border-red-500 focus:ring-red-500 text-lg py-3"
-                  dir="rtl"
+                  className="pr-12 text-start bg-white/70 border-gray-200 focus:border-red-500 focus:ring-red-500 text-lg py-3"
+                  dir={locale === 'ar' ? 'rtl' : 'ltr'}
                 />
               </div>
 
               {/* Results Count */}
               <div className="text-sm text-gray-600 bg-gray-50 px-4 py-2 rounded-full font-medium">
-                {products.length} منتج
+                {products.length} {t('products')}
               </div>
             </div>
           </CardContent>
@@ -275,9 +278,9 @@ export default function ProductsContent() {
             <div className="bg-gradient-to-br from-red-100 to-orange-100 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6 shadow-xl">
               <Package className="h-12 w-12 text-[#E53935]" />
             </div>
-            <h3 className="text-2xl font-bold text-gray-900 mb-4">لم يتم العثور على منتجات</h3>
+            <h3 className="text-2xl font-bold text-gray-900 mb-4">{t('noProducts')}</h3>
             <p className="text-gray-600 mb-6 max-w-md mx-auto">
-              جرب تعديل معايير البحث أو التصفية
+              {t('tryAdjustingSearchFilters')}
             </p>
             <Button
               onClick={() => {
@@ -287,7 +290,7 @@ export default function ProductsContent() {
               }}
               className="bg-gradient-to-r from-[#E53935] to-[#b71c1c] hover:from-[#b71c1c] hover:to-[#E53935] text-white font-bold px-8 py-4 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg"
             >
-              مسح الفلاتر
+              {t('clearFilters')}
             </Button>
           </div>
         )}
@@ -298,15 +301,15 @@ export default function ProductsContent() {
             <div className="bg-red-100 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6 shadow-xl">
               <span className="text-4xl">❌</span>
             </div>
-            <h3 className="text-2xl font-bold text-gray-900 mb-4">حدث خطأ</h3>
+            <h3 className="text-2xl font-bold text-gray-900 mb-4">{t('error')}</h3>
             <p className="text-gray-600 mb-6">
-              فشل في تحميل المنتجات. يرجى المحاولة مرة أخرى.
+              {t('failedToLoadProducts')}
             </p>
             <Button
               onClick={() => window.location.reload()}
               className="bg-gradient-to-r from-[#E53935] to-[#b71c1c] hover:from-[#b71c1c] hover:to-[#E53935] text-white font-bold px-8 py-4 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg"
             >
-              إعادة المحاولة
+              {t('tryAgain')}
             </Button>
           </div>
         )}
@@ -317,7 +320,7 @@ export default function ProductsContent() {
             {loadingMore && (
               <div className="flex items-center justify-center gap-3 bg-white/80 backdrop-blur-sm rounded-full px-6 py-4 shadow-lg">
                 <Loader2 className="h-6 w-6 animate-spin text-[#E53935]" />
-                <span className="text-gray-600">جاري تحميل المزيد...</span>
+                <span className="text-gray-600">{t('loadingMore')}</span>
               </div>
             )}
           </div>
@@ -327,10 +330,13 @@ export default function ProductsContent() {
         <div className={`text-center mt-16 transition-all duration-1000 delay-400 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0'}`}>
           <Link
             href="/"
-            className="inline-flex items-center gap-3 bg-white hover:bg-gray-50 text-[#E53935] font-bold px-8 py-4 rounded-full border-2 border-[#E53935] transition-all duration-300 transform hover:scale-105 shadow-xl"
+            className={cn("inline-flex items-center gap-3 bg-white hover:bg-gray-50 text-[#E53935] font-bold px-8 py-4 rounded-full ",
+              "border-2 border-[#E53935] transition-all duration-300 transform hover:scale-105 shadow-xl",
+              locale === 'en' ? 'flex-row-reverse' : 'flex-row'
+            )}
           >
-            <ArrowLeft className="w-5 h-5" />
-            <span>العودة للرئيسية</span>
+            <ArrowLeft className="w-5 h-5 ltr:rotate-180" />
+            <span>{t('returnToHome')}</span>
           </Link>
         </div>
       </div>

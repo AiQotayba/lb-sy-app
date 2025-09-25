@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { CustomBreadcrumb } from "@/components/ui/custom-breadcrumb"
 import { ArrowRight, Mail, Package, Phone } from "lucide-react"
+import { useTranslations } from "next-intl"
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -41,6 +42,7 @@ export default function ProductDetailContent({ id }: ProductDetailContentProps) 
     const [product, setProduct] = useState<Product | null>(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
+    const t = useTranslations('productDetail')
 
     useEffect(() => {
         const fetchProduct = async () => {
@@ -82,7 +84,9 @@ export default function ProductDetailContent({ id }: ProductDetailContentProps) 
     const getLocalizedText = (text: string | { en: string; ar: string } | undefined, fallback = '') => {
         if (!text) return fallback
         if (typeof text === 'string') return text
-        return text.ar || text.en || fallback
+        // Try to get the current locale from the URL or use Arabic as default
+        const currentLocale = typeof window !== 'undefined' ? window.location.pathname.split('/')[1] : 'ar'
+        return currentLocale === 'ar' ? (text.ar || text.en || fallback) : (text.en || text.ar || fallback)
     }
 
     if (loading) {
@@ -90,7 +94,7 @@ export default function ProductDetailContent({ id }: ProductDetailContentProps) 
             <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-red-50 flex items-center justify-center">
                 <div className="text-center">
                     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#E53935] mx-auto mb-4"></div>
-                    <p className="text-gray-600">جاري تحميل المنتج...</p>
+                    <p className="text-gray-600">{t('loading')}</p>
                 </div>
             </div>
         )
@@ -101,15 +105,15 @@ export default function ProductDetailContent({ id }: ProductDetailContentProps) 
             <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-red-50 flex items-center justify-center">
                 <div className="text-center max-w-md mx-auto px-4">
                     <div className="text-4xl mb-4">❌</div>
-                    <h1 className="text-2xl font-bold text-gray-900 mb-4">حدث خطأ</h1>
-                    <p className="text-gray-600 mb-4">{error || 'فشل في تحميل المنتج'}</p>
-                    <p className="text-sm text-gray-500 mb-6">معرف المنتج: {id}</p>
+                    <h1 className="text-2xl font-bold text-gray-900 mb-4">{t('error')}</h1>
+                    <p className="text-gray-600 mb-4">{error || t('errorMessage')}</p>
+                    <p className="text-sm text-gray-500 mb-6">Product ID: {id}</p>
                     <div className="space-y-3">
                         <Button
                             onClick={() => window.location.reload()}
                             className="bg-gradient-to-r from-[#E53935] to-[#b71c1c] hover:from-[#b71c1c] hover:to-[#E53935] text-white font-bold px-6 py-3 rounded-full w-full"
                         >
-                            إعادة المحاولة
+{t('retry')}
                         </Button>
                         <Button
                             variant="outline"
@@ -127,9 +131,9 @@ export default function ProductDetailContent({ id }: ProductDetailContentProps) 
     }
 
     const breadcrumbItems: any = [
-        { label: "الرئيسية", href: "/" },
-        { label: "المنتجات", href: "/products" },
-        { label: getLocalizedText(product.name, 'المنتج') }
+        { label: t('home'), href: "/" },
+        { label: t('products'), href: "/products" },
+        { label: getLocalizedText(product.name, t('unknownCategory')) }
     ]
 
     return (
@@ -151,8 +155,8 @@ export default function ProductDetailContent({ id }: ProductDetailContentProps) 
                             asChild
                         >
                             <Link href="/products" aria-label="Back to products list">
-                                <ArrowRight className="mr-2 h-4 w-4" aria-hidden="true" />
-                                العودة للمنتجات
+                                <ArrowRight className="mr-2 h-4 w-4 ltr:rotate-180" aria-hidden="true" />
+                                {t('backToProducts')}
                             </Link>
                         </Button>
                     </div>
@@ -212,7 +216,7 @@ export default function ProductDetailContent({ id }: ProductDetailContentProps) 
                                 <div className="flex flex-wrap items-center gap-3 mb-4">
                                     <div className="bg-gradient-to-r from-[#E53935]/10 to-[#b71c1c]/10 rounded-full px-4 py-2 border border-[#E53935]/20">
                                         <span className="text-sm font-medium text-[#E53935]">
-                                            {getLocalizedText(product.category?.name, 'Unknown Category')}
+                                            {getLocalizedText(product.category?.name, t('unknownCategory'))}
                                         </span>
                                     </div>
                                 </div>
@@ -225,7 +229,7 @@ export default function ProductDetailContent({ id }: ProductDetailContentProps) 
                                 {product.price && product.price > 0 && (
                                     <div className="flex items-center gap-3">
                                         <span className="text-2xl md:text-3xl font-bold text-[#E53935]">${product.price}</span>
-                                        <span className="text-sm text-gray-500">سعر الوحدة</span>
+                                        <span className="text-sm text-gray-500">{t('unitPrice')}</span>
                                     </div>
                                 )}
                             </div>
@@ -234,10 +238,10 @@ export default function ProductDetailContent({ id }: ProductDetailContentProps) 
                             <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 border border-gray-200 shadow-lg">
                                 <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
                                     <Package className="h-5 w-5 text-[#E53935]" />
-                                    وصف المنتج
+{t('productDescription')}
                                 </h3>
-                                <p className="text-gray-700 text-base md:text-lg leading-relaxed" dir="rtl" dangerouslySetInnerHTML={{ __html: getLocalizedText(product.description, 'لا يوجد وصف متاح لهذا المنتج') }}>
-                                    {/* {getLocalizedText(product.description, 'لا يوجد وصف متاح لهذا المنتج')} */}
+                                <p className="text-gray-700 text-base md:text-lg leading-relaxed" dir="rtl" dangerouslySetInnerHTML={{ __html: getLocalizedText(product.description, t('noDescription')) }}>
+                                    {/* {getLocalizedText(product.description, t('noDescription'))} */}
                                 </p>
                             </div>
 
@@ -246,10 +250,10 @@ export default function ProductDetailContent({ id }: ProductDetailContentProps) 
                                 <CardHeader className="pb-4">
                                     <CardTitle className="text-[#E53935] text-lg md:text-xl flex items-center gap-2">
                                         <Mail className="h-5 w-5" />
-                                        مهتم بهذا المنتج؟
+{t('interestedInProduct')}
                                     </CardTitle>
                                     <CardDescription className="text-gray-600 text-sm md:text-base">
-                                        تواصل معنا للحصول على الأسعار والعينات والطلبات بالجملة
+{t('contactDescription')}
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
@@ -260,7 +264,7 @@ export default function ProductDetailContent({ id }: ProductDetailContentProps) 
                                         >
                                             <Link href="/contact" aria-label="Request a quote for this product">
                                                 <Mail className="mr-2 h-4 w-4" aria-hidden="true" />
-                                                طلب عرض سعر
+{t('requestQuote')}
                                             </Link>
                                         </Button>
                                         <Button
@@ -269,7 +273,7 @@ export default function ProductDetailContent({ id }: ProductDetailContentProps) 
                                             aria-label="Call us about this product"
                                         >
                                             <Phone className="mr-2 h-4 w-4" aria-hidden="true" />
-                                            اتصل بنا
+{t('callUs')}
                                         </Button>
                                     </div>
 
@@ -277,11 +281,11 @@ export default function ProductDetailContent({ id }: ProductDetailContentProps) 
                                     <div className="grid grid-cols-2 gap-4 pt-4 border-t border-[#E53935]/10">
                                         <div className="text-center">
                                             <div className="text-xl md:text-2xl font-bold text-[#E53935]">24</div>
-                                            <div className="text-xs md:text-sm text-gray-600">ساعة استجابة</div>
+                                            <div className="text-xs md:text-sm text-gray-600">{t('responseTime')}</div>
                                         </div>
                                         <div className="text-center">
                                             <div className="text-xl md:text-2xl font-bold text-[#E53935]">100%</div>
-                                            <div className="text-xs md:text-sm text-gray-600">ضمان الجودة</div>
+                                            <div className="text-xs md:text-sm text-gray-600">{t('qualityGuarantee')}</div>
                                         </div>
                                     </div>
                                 </CardContent>
@@ -293,15 +297,15 @@ export default function ProductDetailContent({ id }: ProductDetailContentProps) 
                     <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 md:p-8 border border-gray-200 shadow-xl">
                         <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6 flex items-center gap-3">
                             <Package className="h-6 w-6 md:h-8 md:w-8 text-[#E53935]" />
-                            منتجات مشابهة
+{t('similarProducts')}
                         </h2>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                             <Card className="text-center p-6 md:p-8 bg-gradient-to-br from-gray-50 to-white border-gray-200 hover:border-[#E53935]/30 transition-all duration-300 group">
                                 <div className="bg-gradient-to-r from-[#E53935]/10 to-[#b71c1c]/10 rounded-full w-12 h-12 md:w-16 md:h-16 flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
                                     <Package className="h-6 w-6 md:h-8 md:w-8 text-[#E53935]" />
                                 </div>
-                                <h3 className="text-base md:text-lg font-bold text-gray-900 mb-2">منتجات من نفس الفئة</h3>
-                                <p className="text-sm md:text-base text-gray-600">سيتم إضافة المزيد من المنتجات قريباً</p>
+                                <h3 className="text-base md:text-lg font-bold text-gray-900 mb-2">{t('sameCategoryProducts')}</h3>
+                                <p className="text-sm md:text-base text-gray-600">{t('moreProductsComing')}</p>
                             </Card>
                         </div>
                     </div>

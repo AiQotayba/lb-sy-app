@@ -1,23 +1,26 @@
 "use client"
 
 import { Menu } from "lucide-react"
+import { useLocale, useTranslations } from "next-intl"
 import Image from "next/image"
 import Link from "next/link"
 import { useState } from "react"
+import { LanguageSwitcher } from "../shared/language-switcher"
 import { Button } from "../ui/button"
 
 export function PublicHeader() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-
+  const t = useTranslations('navigation')
+  const locale = useLocale()
   const navigation = [
-    { name: "الرئيسية", href: "/" },
-    { name: "المنتجات", href: "/products" },
-    { name: "الفئات", href: "/categories" },
-    { name: "تواصل معنا", href: "/contact" },
+    { name: t('home'), href: "/" },
+    { name: t('products'), href: "/products" },
+    { name: t('categories'), href: "/categories" },
+    { name: t('contact'), href: "/contact" },
   ]
 
   return (
-    <header className="bg-gradient-to-tr from-gray-100 to-gray-200 border-b-2 border-[#E53935] shadow-sm" dir="rtl" lang="ar">
+    <header className="bg-gradient-to-tr from-gray-100 to-gray-200 border-b-2 border-[#E53935] shadow-sm" dir={locale === 'ar' ? 'rtl' : 'ltr'} lang={locale}>
       <div className="container mx-auto px-4 max-w-7xl">
         <div className="flex flex-row md:justify-between gap-4 items-center h-20">
 
@@ -42,9 +45,12 @@ export function PublicHeader() {
               height={54}
               className="rounded-full border-4 border-[#E53935] shadow-lg bg-white"
             />
-            <span className="flex flex-col items-start">
-              <span className="text-md md:text-2xl font-extrabold text-black font-sans leading-tight" style={{ fontFamily: 'Tajawal, Cairo, sans-serif' }}>اللوزي وبركات</span>
-              <span className="text-xs md:text-sm font-bold text-[#E53935] tracking-widest mt-1">AL-LOUZI & BARAKAT</span>
+            <span className="flex flex-col items-start px-2">
+              {locale === 'ar' ? (
+                <span className="text-md md:text-2xl font-extrabold text-black font-sans leading-tight" style={{ fontFamily: 'Tajawal, Cairo, sans-serif' }}>اللوزي وبركات</span>
+              ) : (
+                <span className="text-xs md:text-sm font-bold text-[#E53935] tracking-widest mt-1">AL-LOUZI <br />And BARAKAT</span>
+              )}
             </span>
           </Link>
 
@@ -60,9 +66,13 @@ export function PublicHeader() {
               </Link>
             ))}
           </nav>
-          <Button asChild className="bg-[#E53935] hover:bg-[#b71c1c] text-white font-bold  hidden md:block  px-6 py-2 rounded-full shadow-md transition-all">
-            <Link href="/login">دخول الإدارة</Link>
-          </Button>
+          <div className="flex flex-row items-center space-x-reverse gap-4  ">
+            <LanguageSwitcher />
+
+            <Button asChild className="bg-[#E53935] hover:bg-[#b71c1c] text-white font-bold  hidden md:block  px-6 py-2 rounded-full shadow-md transition-all">
+              <Link href="/login">{t('login')}</Link>
+            </Button>
+          </div>
         </div>
 
         {/* Mobile Navigation */}

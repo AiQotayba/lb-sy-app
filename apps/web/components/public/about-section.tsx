@@ -3,6 +3,7 @@
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { Award, Clock, Shield } from "lucide-react"
+import { useLocale, useTranslations } from "next-intl"
 import { memo, useMemo } from "react"
 
 interface Feature {
@@ -35,16 +36,18 @@ const FeatureCard = memo<FeatureCardProps>(({ feature: { icon: Icon, title, desc
 FeatureCard.displayName = "FeatureCard"
 
 const AboutSection = memo(() => {
+    const locale = useLocale()
+    const t = useTranslations('about')
     const features = useMemo<Feature[]>(() => [
         {
             icon: Shield,
-            title: "منتجات عالية الجودة",
-            description: "نلتزم بأعلى معايير الجودة العالمية"
+            title: t('products'),
+            description: t('productsDescription')
         },
         {
             icon: Clock,
-            title: "خبرة واسعة",
-            description: "أكثر من 10 سنوات في مجال الاستيراد"
+            title: t('experience'),
+            description: t('experienceDescription')
         }
     ], [])
 
@@ -52,6 +55,7 @@ const AboutSection = memo(() => {
         <section
             className="relative py-20 overflow-hidden"
             aria-labelledby="about-heading"
+            dir={locale === 'ar' ? 'rtl' : 'ltr'}
         >
             {/* Background Pattern */}
             <div
@@ -74,7 +78,7 @@ const AboutSection = memo(() => {
                     <div
                         className="grid grid-cols-1 md:grid-cols-1 gap-6"
                         role="list"
-                        aria-label="مميزات الشركة"
+                        aria-label={t('features')}
                     >
                         {features.map((feature, index) => (
                             <div key={index} role="listitem">
@@ -82,14 +86,14 @@ const AboutSection = memo(() => {
                             </div>
                         ))}
                     </div>
-                    <div className="flex-1 space-y-8 text-right animate-in slide-in-from-right-8 duration-1000 delay-300">
+                    <div className="flex-1 space-y-8 text-start animate-in slide-in-from-right-8 duration-1000 delay-300">
                         {/* Badge */}
                         <Badge
                             className="inline-flex items-center gap-2 bg-gradient-to-r from-[#E53935] to-[#b71c1c] text-white px-4 py-2 rounded-full text-sm font-bold shadow-lg border-0"
                             variant="default"
                         >
                             <Award className="w-4 h-4" aria-hidden="true" />
-                            <span>شركة رائدة في الاستيراد</span>
+                            <span>{t('featuresDescription')}</span>
                         </Badge>
 
                         {/* Main Heading */}
@@ -98,14 +102,13 @@ const AboutSection = memo(() => {
                             className="text-4xl md:text-5xl font-extrabold text-black mb-6"
                             style={{ fontFamily: 'Tajawal, Cairo, sans-serif' }}
                         >
-                            من نحن
+                            {t('title')}
                         </h2>
 
                         {/* Description */}
                         <p className="text-gray-700 text-lg md:text-xl leading-relaxed mb-8">
-                            مجموعة اللوزي وبركات التجارية شركتنا رائدة في استيراد جميع المنتجات والمشروبات والبراندات الاوربية والعربية والأسيوية تأسست عام 2013 بهدف تقديم جميع منتجات عالية الجودة للمستهلك
+                            {t('description')}
                         </p>
-
                     </div>
                 </div>
             </div>

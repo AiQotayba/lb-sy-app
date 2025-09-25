@@ -1,4 +1,6 @@
+import { cn } from "@/lib/utils"
 import { ArrowLeft, Package } from "lucide-react"
+import { useLocale, useTranslations } from "next-intl"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import CategoryCard from "./category-card"
@@ -12,7 +14,8 @@ interface CategoriesSectionProps {
 
 export default function CategoriesSection({ categories, error, loading = false }: CategoriesSectionProps) {
   const [isVisible, setIsVisible] = useState(false)
-
+  const locale = useLocale()
+  const t = useTranslations('categories')
   useEffect(() => {
     setIsVisible(true)
   }, [])
@@ -31,16 +34,15 @@ export default function CategoriesSection({ categories, error, loading = false }
           {/* Badge */}
           <div className="inline-flex items-center gap-2 bg-gradient-to-r from-[#E53935] to-[#b71c1c] text-white px-4 py-2 rounded-full text-sm font-bold shadow-lg mb-6">
             <Package className="w-4 h-4" />
-            <span>فئات متنوعة</span>
+            <span>{t('title')}</span>
           </div>
 
           <h2 className="text-4xl md:text-5xl font-extrabold text-black mb-6"
             style={{ fontFamily: 'Tajawal, Cairo, sans-serif' }}>
-            فئاتنا الرئيسية
+            {t('title')}
           </h2>
           <p className="text-gray-700 text-lg md:text-xl max-w-3xl mx-auto leading-relaxed">
-            اكتشف مجموعتنا المتنوعة من المنتجات الغذائية العربية عالية الجودة،
-            مصنفة بعناية لتسهيل عملية البحث والاختيار
+            {t('description')}
           </p>
         </div>
 
@@ -48,17 +50,17 @@ export default function CategoriesSection({ categories, error, loading = false }
         {loading ? (
           <div className="text-center py-12">
             <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#E53935] mb-4"></div>
-            <p className="text-gray-600 text-lg">جاري تحميل الفئات...</p>
+            <p className="text-gray-600 text-lg">{t('loading')}</p>
           </div>
         ) : error ? (
           <div className="text-center py-12">
             <div className="inline-flex items-center gap-2 text-[#E53935] text-lg">
               <span>❌</span>
-              <span>فشل في تحميل الفئات</span>
+              <span>{t('error')}</span>
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
             {categories.map((cat, index) => cat.productCount > 0 && (
               <div
                 key={cat.id}
@@ -82,11 +84,14 @@ export default function CategoriesSection({ categories, error, loading = false }
             }`}>
             <Link
               href="/categories"
-              className="inline-flex items-center gap-3 bg-gradient-to-r from-[#E53935] to-[#b71c1c] hover:from-[#b71c1c] hover:to-[#E53935] text-white font-bold px-8 py-4 rounded-full shadow-xl transition-all duration-300 text-lg transform hover:scale-105 hover:shadow-2xl"
+              className={cn("flex w-max mx-auto items-center gap-3 bg-gradient-to-r from-[#E53935] to-[#b71c1c] hover:from-[#b71c1c] hover:to-[#E53935] text-white font-bold px-8 py-4 rounded-full ",
+                "shadow-xl transition-all duration-300 text-lg transform hover:scale-105 hover:shadow-2xl",
+                locale === 'en' ? ' flex-row-reverse' : 'flex-row'
+              )}
             >
               <Package className="w-5 h-5" />
-              <span>تصفح جميع الفئات</span>
-              <ArrowLeft className="w-5 h-5" />
+              <span>{t('viewAll')}</span>
+              <ArrowLeft className={"w-5 h-5" + (locale === 'en' ? ' rotate-180' : '')} />
             </Link>
           </div>
         )}

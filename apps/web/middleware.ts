@@ -1,45 +1,16 @@
-import createMiddleware from "next-intl/middleware";
-import { NextRequest } from "next/server";
+import createMiddleware from 'next-intl/middleware';
 
-// import { authRoutes, protectedRoutes } from "@/constant/routes";
-import { routing } from "./lib/i18n";
+export default createMiddleware({
+  // A list of all locales that are supported
+  locales: ['ar', 'en'],
 
-const intlMiddleware = createMiddleware(routing);
+  // Used when no locale matches
+  defaultLocale: 'ar'
+});
 
-export const middleware = async (req: NextRequest) => { 
-
-    // استثناء طلب ملف الـ Service Worker
-    // if (req.nextUrl.pathname === '/firebase-messaging-sw.js') return NextResponse.next();
-
-    // if (token && authRoutes.includes(req.nextUrl.pathname.slice(3))) {
-    //     return NextResponse.redirect(
-    //         new URL(`/`, req.nextUrl.origin).toString()
-    //     );
-    // }
-    // if (!token && protectedRoutes.includes(req.nextUrl.pathname.slice(3))) {
-    //     return NextResponse.redirect(new URL(`/`, req.nextUrl.origin).toString());
-    // }
-    // }
-
-    // Run next-intl middleware logic
-    const response = intlMiddleware(req);
-
-    // Return the modified response
-    return response;
-};
 export const config = {
-    // Match only internationalized pathnames
-
-    matcher: [
-        /*
-         * Match all request paths except for the ones starting with:
-         * - api (API routes)
-         * - _next/static (static files)
-         * - _next/image (image optimization files)
-         * - favicon.ico, sitemap.xml, robots.txt (metadata files)
-         */
-        // "/(en|ar)/(.*)",
-        "/(.*)",
-        // "/((?!api|_next/static|_next/image|favicon.ico|icons|images).*)",
-    ],
+    // Match all pathnames except for
+    // - … if they start with `/api`, `/trpc`, `/_next` or `/_vercel`
+    // - … the ones containing a dot (e.g. `favicon.ico`)
+    matcher: '/((?!api|trpc|_next|_vercel|.*\\..*).*)'
 };

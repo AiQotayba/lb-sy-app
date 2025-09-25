@@ -32,7 +32,7 @@ export class ProductController {
     // Execute query with population
     const [products, total] = await Promise.all([
       Product.find(filter)
-        .populate("category", `name.${lang} slug.${lang} image`)
+        .populate("category", `name slug image`)
         .sort(sort)
         .skip(skip)
         .limit(limit)
@@ -43,8 +43,8 @@ export class ProductController {
     // Transform products for response (localize content)
     const localizedProducts = products.map((product: any) => ({
       id: product._id,
-      name: product.name[lang],
-      description: product.description[lang],
+      name: product.name,
+      description: product.description,
       category: product.category,
       images: product.images,
       price: product.price,

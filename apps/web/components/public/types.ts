@@ -15,7 +15,10 @@ export interface Product {
 
 export interface Category {
   id: string
-  name: string
+  name: {
+    en: string
+    ar: string
+  }
   slug: string
   image?: string
   productCount: number

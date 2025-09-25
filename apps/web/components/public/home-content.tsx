@@ -1,6 +1,7 @@
 "use client"
 
 import { usePublicData } from "@/hooks/usePublicData"
+import { useLocale, useTranslations } from "next-intl"
 import AboutSection from "./about-section"
 import CategoriesSection from "./categories-section"
 import ContactSection from "./contact-section"
@@ -18,9 +19,10 @@ export default function HomeContent() {
     isLoading,
     refetchAll
   } = usePublicData()
-
+  const t = useTranslations('public')
+  const locale = useLocale()
   return (
-    <div className="space-y-20 bg-white font-sans" dir="rtl" lang="ar">
+    <div className="space-y-20 bg-white font-sans" dir={locale === 'ar' ? 'rtl' : 'ltr'} lang={locale}>
       {/* Hero Section */}
       <HeroSection />
 
@@ -51,7 +53,7 @@ export default function HomeContent() {
             onClick={refetchAll}
             className="bg-[#E53935] hover:bg-[#b71c1c] text-white font-bold px-6 py-3 rounded-full transition-all"
           >
-            إعادة تحميل البيانات
+            {t('reloadData')}
           </button>
         </div>
       )}

@@ -1,12 +1,19 @@
 "use client"
 
 import { Award, Globe, MapPin, Package, Phone, Users } from "lucide-react"
+import { useLocale, useTranslations } from "next-intl"
 import Image from "next/image"
 import Link from "next/link"
 
 export function PublicFooter() {
+  const t = useTranslations('footer')
+  const locale = useLocale()
   return (
-    <footer className="bg-gradient-to-br from-gray-900 via-gray-800 to-black text-white py-16 border-t-4 border-[#E53935] relative overflow-hidden" dir="rtl" lang="ar">
+    <footer
+      className="bg-gradient-to-br from-gray-900 via-gray-800 to-black text-white py-16 border-t-4 border-[#E53935] relative overflow-hidden"
+      dir={locale === 'ar' ? 'rtl' : 'ltr'}
+      lang={locale}
+    >
       {/* Background Decorative Elements */}
       <div className="absolute inset-0 opacity-5">
         <div className="absolute top-10 left-10 w-32 h-32 bg-gradient-to-r from-[#E53935] to-[#b71c1c] rounded-full blur-3xl"></div>
@@ -31,16 +38,13 @@ export function PublicFooter() {
             </div>
             <div className="text-center">
               <h2 className="text-3xl font-bold text-white mb-2" style={{ fontFamily: 'Tajawal, Cairo, sans-serif' }}>
-                اللوزي وبركات
+                {t('companyName')}
               </h2>
-              <p className="text-sm font-bold text-[#E53935] tracking-widest mb-3">
-                AL-LOUZI & BARAKAT
-              </p>
             </div>
           </div>
 
           <p className="text-gray-300 text-lg max-w-3xl mx-auto leading-relaxed">
-            مجموعة اللوزي وبركات التجارية شركتنا  رائدة في استيراد  جميع المنتجات والمشروبات والبراندات الاوربية والعربية والأسيوية تأسست عام 2013 بهدف تقديم جميع منتجات عالية الجودة للمستهلك
+            {t('companyDescription')}
           </p>
         </div>
 
@@ -50,25 +54,25 @@ export function PublicFooter() {
           <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
             <h3 className="text-xl font-bold mb-6 text-[#E53935] flex items-center gap-2">
               <Package className="h-5 w-5" />
-              روابط سريعة
+              {t('quickLinks')}
             </h3>
             <ul className="space-y-3">
               <li>
                 <Link href="/products" className="text-gray-300 hover:text-[#E53935] transition-all duration-300 flex items-center gap-2 group">
                   <div className="w-1 h-1 bg-[#E53935] rounded-full group-hover:scale-150 transition-transform duration-300"></div>
-                  المنتجات
+                  {t('products')}
                 </Link>
               </li>
               <li>
                 <Link href="/categories" className="text-gray-300 hover:text-[#E53935] transition-all duration-300 flex items-center gap-2 group">
                   <div className="w-1 h-1 bg-[#E53935] rounded-full group-hover:scale-150 transition-transform duration-300"></div>
-                  الفئات
+                  {t('categories')}
                 </Link>
               </li>
               <li>
                 <Link href="/contact" className="text-gray-300 hover:text-[#E53935] transition-all duration-300 flex items-center gap-2 group">
                   <div className="w-1 h-1 bg-[#E53935] rounded-full group-hover:scale-150 transition-transform duration-300"></div>
-                  تواصل معنا
+                  {t('contact')}
                 </Link>
               </li>
             </ul>
@@ -79,21 +83,21 @@ export function PublicFooter() {
           <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
             <h3 className="text-xl font-bold mb-6 text-[#E53935] flex items-center gap-2">
               <Users className="h-5 w-5" />
-              معلومات التواصل
+              {t('contactInfo')}
             </h3>
             <div className="space-y-4">
               {
                 [
                   {
-                    name: "مركز سرمدا",
+                    name: t('centerSyria'),
                     phone: "+90 535 372 25 71"
                   },
                   {
-                    name: "مركز حلب",
+                    name: t('centerAleppo'),
                     phone: "+963 933 643 955"
                   },
                   {
-                    name: "مركز دمشق",
+                    name: t('centerDamascus'),
                     phone: "+963 985 643 955"
                   }
                 ].map((item) => (
@@ -112,7 +116,7 @@ export function PublicFooter() {
                 <div className="bg-gradient-to-r from-[#E53935]/20 to-[#b71c1c]/20 rounded-full p-2 group-hover:scale-110 transition-transform duration-300">
                   <MapPin className="h-4 w-4 text-[#E53935]" />
                 </div>
-                <span className="text-sm">سوريا - سرمدا | حلب | دمشق</span>
+                <span className="text-sm"> {t('centerSyria')} | {t('centerAleppo')} | {t('centerDamascus')}</span> 
               </div>
             </div>
           </div>
@@ -121,7 +125,7 @@ export function PublicFooter() {
           <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
             <h3 className="text-xl font-bold mb-6 text-[#E53935] flex items-center gap-2">
               <Globe className="h-5 w-5" />
-              وسائل التواصل الاجتماعي
+              {t('socialMedia')}
             </h3>
             <div className="space-y-4">
               <a
@@ -157,8 +161,8 @@ export function PublicFooter() {
         {/* Enhanced Copyright Section */}
         <div className="border-t border-[#E53935]/30 pt-8 text-center">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-gray-400 text-sm">
-              © 2025 مجموعة اللوزي وبركات التجارية. جميع الحقوق محفوظة.
+            <p className="text-gray-400 text-sm w-full">
+              © 2025 {t('companyName')}. {t('allRightsReserved')}
             </p>
           </div>
         </div>

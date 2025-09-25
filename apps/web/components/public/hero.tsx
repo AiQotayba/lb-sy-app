@@ -1,10 +1,13 @@
 "use client"
 
+import { useLocale, useTranslations } from "next-intl"
 import Image from "next/image"
 import { useEffect, useState } from "react"
 
 export default function HeroSection() {
     const [isVisible, setIsVisible] = useState(false)
+    const locale = useLocale()
+    const t = useTranslations('hero')
 
     useEffect(() => {
         setIsVisible(true)
@@ -45,16 +48,16 @@ export default function HeroSection() {
                     {/* Arabic Text */}
                     <div className="text-center">
                         <div className="text-white text-3xl md:text-4xl lg:text-6xl font-bold mb-3 lg:mb-6 drop-shadow-lg" style={{ fontFamily: 'Tajawal, Cairo, sans-serif' }}>
-                            شركة اللوزي و بركات
+                            {t('title')}
                         </div>
                         <div className="text-white text-xl md:text-2xl lg:text-4xl font-semibold drop-shadow-md">
-                            جميع البرندات العالمية
+                            {t('subtitle')}
                         </div>
                     </div>
-  
+
                 </div>
             </div>
- 
+
         </section>
     )
 }

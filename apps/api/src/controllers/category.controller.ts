@@ -25,7 +25,7 @@ export class CategoryController {
     // Localize categories
     const localizedCategories = categories.map((category) => ({
       id: category._id,
-      name: category.name[lang],
+      name: category.name,
       slug: category.slug,
       image: category.image,
       productCount: category.productCount || 0,

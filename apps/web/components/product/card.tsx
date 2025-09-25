@@ -1,10 +1,11 @@
 "use client"
+import { cn } from "@/lib/utils";
 import { Package, Star } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
-import Image from "next/image";
-import { cn } from "@/lib/utils";
 
 interface Product {
     _id?: string;
@@ -27,7 +28,8 @@ export default function ProductCard({ product }: { product: Product }) {
     const [imageError, setImageError] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
     const [isVisible, setIsVisible] = useState(false);
-
+    const t = useTranslations('products')
+    const locale = useLocale()
     useEffect(() => {
         setIsVisible(true);
     }, []);
@@ -36,7 +38,7 @@ export default function ProductCard({ product }: { product: Product }) {
     const getLocalizedText = (text: string | { en: string; ar: string } | undefined, fallback = '') => {
         if (!text) return fallback;
         if (typeof text === 'string') return text;
-        return text.ar || text.en || fallback;
+        return text[locale as keyof typeof text] || fallback;
     };
 
     const handleImageError = () => {
@@ -45,7 +47,7 @@ export default function ProductCard({ product }: { product: Product }) {
 
     const formatDate = (dateString: string) => {
         const date = new Date(dateString);
-        return date.toLocaleDateString('ar-EG', {
+        return date.toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US', {
             year: 'numeric',
             month: 'short',
             day: 'numeric'
@@ -90,21 +92,21 @@ export default function ProductCard({ product }: { product: Product }) {
                     {product.isFeatured && (
                         <div className="absolute top-3 right-3 bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-4 py-2 rounded-full text-xs font-bold shadow-xl flex items-center gap-2 animate-pulse">
                             <Star className="h-4 w-4 fill-current" />
-                            مميز
+                            {t('featured')}
                         </div>
                     )}
 
                     {/* New badge */}
                     {(product.isNew || isNewProduct()) && (
                         <div className="absolute top-3 left-3 bg-gradient-to-r from-green-400 to-emerald-500 text-white px-4 py-2 rounded-full text-xs font-bold shadow-xl animate-bounce">
-                            جديد
+                            {t('new')}
                         </div>
                     )}
 
                     {/* Stock status */}
                     {product.inStock === false && (
                         <div className="absolute top-3 left-3 bg-red-500 text-white px-4 py-2 rounded-full text-xs font-bold shadow-xl">
-                            نفذت الكمية
+                            {t('outOfStock')}
                         </div>
                     )}
 
@@ -117,7 +119,7 @@ export default function ProductCard({ product }: { product: Product }) {
 
                     {/* Category badge on image */}
                     {product.category && (
-                        <div className="absolute bottom-3 right-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-3 py-1 rounded-full text-xs font-bold shadow-xl flex items-center gap-1">
+                        <div className="absolute bottom-3   ltr:left-3  rtl:right-3 w-max bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-3 py-1 rounded-full text-xs font-bold shadow-xl flex items-center gap-1">
                             <Package className="h-3 w-3" />
                             {getLocalizedText(product.category.name)}
                         </div>
@@ -185,8 +187,8 @@ export default function ProductCard({ product }: { product: Product }) {
             <div className="absolute inset-0 bg-gradient-to-r from-red-400/0 to-orange-400/0 group-hover:from-red-400/10 group-hover:to-orange-400/10 transition-all duration-1000 pointer-events-none"></div>
 
             {/* Floating particles effect */}
-            <div className="absolute top-4 right-4 w-2 h-2 bg-red-400 rounded-full opacity-0 group-hover:opacity-100 animate-ping transition-opacity duration-700"></div>
-            <div className="absolute bottom-4 left-4 w-1 h-1 bg-orange-400 rounded-full opacity-0 group-hover:opacity-100 animate-ping transition-opacity duration-700" style={{ animationDelay: '0.5s' }}></div>
+            {/* <div className="absolute top-4  ltr:right-4 rtl:left-4 w-2 h-2 bg-red-400 rounded-full opacity-0 group-hover:opacity-100 animate-ping transition-opacity duration-700"></div>
+            <div className="absolute bottom-4  ltr:right-4 rtl:right-4 w-1 h-1 bg-orange-400 rounded-full opacity-0 group-hover:opacity-100 animate-ping transition-opacity duration-700" style={{ animationDelay: '0.5s' }}></div> */}
         </Card>
     );
 }

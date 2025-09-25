@@ -10,26 +10,31 @@ import { Textarea } from "@/components/ui/textarea"
 import { safeToast } from "@/lib/utils"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Building2, Globe, Loader2, MapPin, Package, Phone, Send, Users } from "lucide-react"
+import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
-// Schema for contact form validation
-const contactFormSchema = z.object({
-  companyName: z.string().min(1, "اسم الشركة مطلوب").max(200, "اسم الشركة لا يمكن أن يتجاوز 200 حرف"),
-  email: z.string().email("يرجى إدخال بريد إلكتروني صحيح").max(100, "البريد الإلكتروني لا يمكن أن يتجاوز 100 حرف"),
-  message: z.string().min(10, "الرسالة يجب أن تكون 10 أحرف على الأقل").max(2000, "الرسالة لا يمكن أن تتجاوز 2000 حرف"),
-  gdprConsent: z.boolean().refine((val) => val === true, { message: "يجب الموافقة على سياسة الخصوصية" }),
+// Schema for contact form validation - will be created dynamically based on locale
+const createContactFormSchema = (t: any) => z.object({
+  companyName: z.string().min(1, t('formValidation.companyNameRequired')).max(200, t('formValidation.companyNameMaxLength')),
+  email: z.string().email(t('formValidation.emailRequired')).max(100, t('formValidation.emailMaxLength')),
+  message: z.string().min(10, t('formValidation.messageMinLength')).max(2000, t('formValidation.messageMaxLength')),
+  gdprConsent: z.boolean().refine((val) => val === true, { message: t('formValidation.gdprConsentRequired') }),
 })
-
-type ContactFormData = z.infer<typeof contactFormSchema>
 
 export default function ContactContent() {
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const t = useTranslations('contact')
+  const locale = useLocale()
+  
+  // Create schema with translations
+  const contactFormSchema = createContactFormSchema(t)
+  type ContactFormData = z.infer<typeof contactFormSchema>
   
   const breadcrumbItems = [
-    { label: "الرئيسية", href: "/" },
-    { label: "اتصل بنا" }
+    { label: t('home'), href: "/" },
+    { label: t('contactUs') }
   ]
 
   const {
@@ -53,19 +58,19 @@ export default function ContactContent() {
 
   const contactCenters = [
     {
-      name: "مركز سرمدا",
+      name: locale === 'ar' ? "مركز سرمدا" : "Sarmada Center",
       phone: "+90 535 372 25 71",
-      location: "سرمدا، تركيا"
+      location: locale === 'ar' ? "سرمدا، تركيا" : "Sarmada, Turkey"
     },
     {
-      name: "مركز حلب",
+      name: locale === 'ar' ? "مركز حلب" : "Aleppo Center",
       phone: "+963 933 643 955",
-      location: "حلب، سوريا"
+      location: locale === 'ar' ? "حلب، سوريا" : "Aleppo, Syria"
     },
     {
-      name: "مركز دمشق",
+      name: locale === 'ar' ? "مركز دمشق" : "Damascus Center",
       phone: "+963 985 643 955",
-      location: "دمشق، سوريا"
+      location: locale === 'ar' ? "دمشق، سوريا" : "Damascus, Syria"
     }
   ]
 
@@ -101,22 +106,22 @@ export default function ContactContent() {
         },
         body: JSON.stringify({
           ...data,
-          language: 'ar', // Set language to Arabic
+          language: locale, // Set language based on current locale
         }),
       })
 
       const result = await response.json()
 
       if (!response.ok) {
-        throw new Error(result.message || 'حدث خطأ أثناء إرسال الرسالة')
+        throw new Error(result.message || t('errorMessage'))
       }
 
-      safeToast('success', 'تم إرسال رسالتك بنجاح! سنتواصل معك قريباً.')
+      safeToast('success', t('successMessage'))
       reset() // Reset form after successful submission
       
     } catch (error) {
       console.error('Contact form error:', error)
-      safeToast('error', error instanceof Error ? error.message : 'حدث خطأ أثناء إرسال الرسالة')
+      safeToast('error', error instanceof Error ? error.message : t('errorMessage'))
     } finally {
       setIsSubmitting(false)
     }
@@ -134,34 +139,34 @@ export default function ContactContent() {
         <div className="text-center mb-16">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6"
             style={{ fontFamily: 'Tajawal, Cairo, sans-serif' }}>
-            اتصل بنا
+            {t('heroTitle')}
           </h1>
           <p className="text-xl md:text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-            نحن هنا لمساعدتك في جميع احتياجاتك. تواصل معنا للاستفسارات عن المنتجات، الطلبات بالجملة، أو أي أسئلة أخرى
+            {t('heroDescription')}
           </p>
         </div>
 
         {/* Main Contact Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
           {/* Contact Form */}
-          <Card className="bg-white/80 backdrop-blur-sm border-gray-200 shadow-xl">
+          <Card className="bg-white/80 backdrop-blur-sm border-gray-200 shadow-xl h-max">
             <CardHeader>
               <CardTitle className="text-2xl md:text-3xl text-[#E53935] flex items-center gap-3">
                 <Send className="h-6 w-6" />
-                أرسل لنا رسالة
+                {t('sendMessage')}
               </CardTitle>
               <CardDescription className="text-gray-600 text-lg">
-                املأ النموذج أدناه وسنرد عليك في أقرب وقت ممكن
+                {t('formDescription')}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                 <div className="space-y-2">
-                  <Label htmlFor="companyName" className="text-gray-700 font-medium">اسم الشركة</Label>
+                  <Label htmlFor="companyName" className="text-gray-700 font-medium">{t('companyName')}</Label>
                   <Input
                     id="companyName"
                     {...register("companyName")}
-                    placeholder="أدخل اسم شركتك"
+                    placeholder={t('companyNamePlaceholder')}
                     className="border-gray-300 focus:border-[#E53935] focus:ring-[#E53935]"
                     disabled={isSubmitting}
                     aria-invalid={errors.companyName ? "true" : "false"}
@@ -174,12 +179,12 @@ export default function ContactContent() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="email" className="text-gray-700 font-medium">البريد الإلكتروني</Label>
+                  <Label htmlFor="email" className="text-gray-700 font-medium">{t('email')}</Label>
                   <Input
                     id="email"
                     type="email"
                     {...register("email")}
-                    placeholder="أدخل بريدك الإلكتروني"
+                    placeholder={t('emailPlaceholder')}
                     className="border-gray-300 focus:border-[#E53935] focus:ring-[#E53935]"
                     disabled={isSubmitting}
                     aria-invalid={errors.email ? "true" : "false"}
@@ -192,11 +197,11 @@ export default function ContactContent() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="message" className="text-gray-700 font-medium">الرسالة</Label>
+                  <Label htmlFor="message" className="text-gray-700 font-medium">{t('message')}</Label>
                   <Textarea
                     id="message"
                     {...register("message")}
-                    placeholder="اكتب رسالتك هنا..."
+                    placeholder={t('messagePlaceholder')}
                     rows={6}
                     className="border-gray-300 focus:border-[#E53935] focus:ring-[#E53935] resize-none"
                     disabled={isSubmitting}
@@ -209,17 +214,17 @@ export default function ContactContent() {
                   )}
                 </div>
 
-                <div className="flex items-start space-x-3 space-x-reverse">
+                <div className="flex items-center space-x-3 space-x-reverse">
                   <Checkbox
                     id="gdprConsent"
                     checked={gdprConsent}
                     onCheckedChange={(checked) => setValue("gdprConsent", checked as boolean)}
                     disabled={isSubmitting}
-                    className="mt-1"
+                    className="mx-1"
                   />
                   <div className="space-y-1">
                     <Label htmlFor="gdprConsent" className="text-sm text-gray-700">
-                      أوافق على سياسة الخصوصية وشروط الاستخدام
+                      {t('gdprConsent')}
                     </Label>
                     {errors.gdprConsent && (
                       <p className="text-sm text-red-500" role="alert">
@@ -237,17 +242,19 @@ export default function ContactContent() {
                   {isSubmitting ? (
                     <>
                       <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                      جاري الإرسال...
+                      {t('sending')}
                     </>
                   ) : (
                     <>
                       <Send className="mr-2 h-5 w-5" />
-                      إرسال الرسالة
+                      {t('sendMessage')}
                     </>
                   )}
                 </Button>
               </form>
+              
             </CardContent>
+            
           </Card>
 
           {/* Contact Information */}
@@ -257,7 +264,7 @@ export default function ContactContent() {
               <CardHeader>
                 <CardTitle className="text-2xl text-[#E53935] flex items-center gap-3">
                   <Building2 className="h-6 w-6" />
-                  معلومات الشركة
+                  {t('companyInfo')}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -266,8 +273,8 @@ export default function ContactContent() {
                     <Building2 className="h-6 w-6 text-[#E53935]" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-gray-900 text-lg">مجموعة اللوزي وبركات التجارية</h3>
-                    <p className="text-gray-600">شركة رائدة في تجارة وتوزيع المنتجات الغذائية</p>
+                    <h3 className="font-bold text-gray-900 text-lg">{t('companyName')}</h3>
+                    <p className="text-gray-600">{t('companyDescription')}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-4">
@@ -275,8 +282,8 @@ export default function ContactContent() {
                     <Users className="h-6 w-6 text-[#E53935]" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-gray-900 text-lg">خدمة العملاء</h3>
-                    <p className="text-gray-600">فريق متخصص لخدمتك على مدار الساعة</p>
+                    <h3 className="font-bold text-gray-900 text-lg">{t('customerService')}</h3>
+                    <p className="text-gray-600">{t('customerServiceDescription')}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-4">
@@ -284,8 +291,8 @@ export default function ContactContent() {
                     <Package className="h-6 w-6 text-[#E53935]" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-gray-900 text-lg">منتجات عالية الجودة</h3>
-                    <p className="text-gray-600">نقدم أفضل المنتجات الغذائية العربية</p>
+                    <h3 className="font-bold text-gray-900 text-lg">{t('highQualityProducts')}</h3>
+                    <p className="text-gray-600">{t('highQualityProductsDescription')}</p>
                   </div>
                 </div>
               </CardContent>
@@ -296,7 +303,7 @@ export default function ContactContent() {
               <CardHeader>
                 <CardTitle className="text-2xl text-[#E53935] flex items-center gap-3">
                   <Phone className="h-6 w-6" />
-                  مراكز الاتصال
+                  {t('contactCenters')}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
@@ -318,8 +325,8 @@ export default function ContactContent() {
                     <MapPin className="h-5 w-5 text-[#E53935]" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-gray-900">العناوين</h3>
-                    <p className="text-gray-600">سوريا - سرمدا | حلب | دمشق</p>
+                    <h3 className="font-bold text-gray-900">{t('addresses')}</h3>
+                    <p className="text-gray-600">{t('addressesDescription')}</p>
                   </div>
                 </div>
               </CardContent>
@@ -330,7 +337,7 @@ export default function ContactContent() {
               <CardHeader>
                 <CardTitle className="text-2xl text-[#E53935] flex items-center gap-3">
                   <Globe className="h-6 w-6" />
-                  وسائل التواصل الاجتماعي
+                  {t('socialMedia')}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
