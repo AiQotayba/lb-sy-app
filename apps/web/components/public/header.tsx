@@ -22,7 +22,7 @@ export function PublicHeader() {
   return (
     <header className="bg-gradient-to-tr from-gray-100 to-gray-200 border-b-2 border-[#E53935] shadow-sm" dir={locale === 'ar' ? 'rtl' : 'ltr'} lang={locale}>
       <div className="container mx-auto px-4 max-w-7xl">
-        <div className="flex flex-row md:justify-between gap-4 items-center h-20">
+        <div className="flex flex-row justify-between gap-4 items-center h-20">
 
           {/* Actions */}
           <div className="flex flex-row-reverse items-center space-x-reverse space-x-4 md:hidden">
