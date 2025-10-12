@@ -32,10 +32,7 @@ export function CategoryForm({
     } = useForm<CategoryFormValues>({
         resolver: zodResolver(categorySchema),
         defaultValues: {
-            name: initialData?.name || {
-                en: "",
-                ar: "",
-            },
+            name: initialData?.name || { en: "", ar: "" },
             slug: initialData?.slug || "",
             image: initialData?.image || null,
         },

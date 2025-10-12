@@ -67,7 +67,7 @@ export default function ProductDetailContent({ id }: ProductDetailContentProps) 
                 if (!data) {
                     throw new Error('No product data received')
                 }
-                
+
                 setProduct(data)
             } catch (err) {
                 console.error('Error fetching product:', err)
@@ -113,7 +113,7 @@ export default function ProductDetailContent({ id }: ProductDetailContentProps) 
                             onClick={() => window.location.reload()}
                             className="bg-gradient-to-r from-[#E53935] to-[#b71c1c] hover:from-[#b71c1c] hover:to-[#E53935] text-white font-bold px-6 py-3 rounded-full w-full"
                         >
-{t('retry')}
+                            {t('retry')}
                         </Button>
                         <Button
                             variant="outline"
@@ -238,9 +238,13 @@ export default function ProductDetailContent({ id }: ProductDetailContentProps) 
                             <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 border border-gray-200 shadow-lg">
                                 <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
                                     <Package className="h-5 w-5 text-[#E53935]" />
-{t('productDescription')}
+                                    {t('productDescription')}
                                 </h3>
-                                <p className="text-gray-700 text-base md:text-lg leading-relaxed" dir="rtl" dangerouslySetInnerHTML={{ __html: getLocalizedText(product.description, t('noDescription')) }}>
+                                <p
+                                    className="text-gray-700 text-base md:text-lg leading-relaxed"
+                                    dir="rtl"
+                                    dangerouslySetInnerHTML={{ __html: getLocalizedText(product.description, t('noDescription')) }}
+                                >
                                     {/* {getLocalizedText(product.description, t('noDescription'))} */}
                                 </p>
                             </div>
@@ -250,10 +254,10 @@ export default function ProductDetailContent({ id }: ProductDetailContentProps) 
                                 <CardHeader className="pb-4">
                                     <CardTitle className="text-[#E53935] text-lg md:text-xl flex items-center gap-2">
                                         <Mail className="h-5 w-5" />
-{t('interestedInProduct')}
+                                        {t('interestedInProduct')}
                                     </CardTitle>
                                     <CardDescription className="text-gray-600 text-sm md:text-base">
-{t('contactDescription')}
+                                        {t('contactDescription')}
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
@@ -264,7 +268,7 @@ export default function ProductDetailContent({ id }: ProductDetailContentProps) 
                                         >
                                             <Link href="/contact" aria-label="Request a quote for this product">
                                                 <Mail className="mr-2 h-4 w-4" aria-hidden="true" />
-{t('requestQuote')}
+                                                {t('requestQuote')}
                                             </Link>
                                         </Button>
                                         <Button
@@ -273,7 +277,7 @@ export default function ProductDetailContent({ id }: ProductDetailContentProps) 
                                             aria-label="Call us about this product"
                                         >
                                             <Phone className="mr-2 h-4 w-4" aria-hidden="true" />
-{t('callUs')}
+                                            {t('callUs')}
                                         </Button>
                                     </div>
 
@@ -297,7 +301,7 @@ export default function ProductDetailContent({ id }: ProductDetailContentProps) 
                     <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 md:p-8 border border-gray-200 shadow-xl">
                         <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6 flex items-center gap-3">
                             <Package className="h-6 w-6 md:h-8 md:w-8 text-[#E53935]" />
-{t('similarProducts')}
+                            {t('similarProducts')}
                         </h2>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                             <Card className="text-center p-6 md:p-8 bg-gradient-to-br from-gray-50 to-white border-gray-200 hover:border-[#E53935]/30 transition-all duration-300 group">
