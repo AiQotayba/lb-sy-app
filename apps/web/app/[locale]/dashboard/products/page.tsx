@@ -24,7 +24,10 @@ interface Category {
 
 interface Product {
   id: string
-  name: string
+  name: {
+    en: string
+    ar: string
+  }
   description: string
   category?: Category
   images?: string[]
@@ -229,7 +232,7 @@ export default function ProductsPage() {
                 ) : (
                   products?.map((product: Product) => (
                     <TableRow key={product.id}>
-                      <TableCell className="font-medium text-start">{product.name}</TableCell>
+                      <TableCell className="font-medium text-start">{product.name.ar || product.name.en}</TableCell>
                       <TableCell>{product.category?.name?.ar || product.category?.name?.en}</TableCell>
                       <TableCell>{product.price}$ </TableCell>
                       {/* <TableCell>{product.images?.length || 0} صورة</TableCell> */}

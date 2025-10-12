@@ -15,7 +15,10 @@ import { useEffect, useRef, useState } from "react"
 
 interface Category {
   id: string
-  name: string
+  name: {
+    en: string
+    ar: string
+  }
   slug: string
   image?: string
   productCount: number
@@ -207,7 +210,7 @@ export default function CategoriesPage() {
                 ) : (
                   categories.map((category: Category) => (
                     <TableRow key={category.id}>
-                      <TableCell className="font-medium">{category.name}</TableCell>
+                      <TableCell className="font-medium">{category.name.ar || category.name.en}</TableCell>
                       <TableCell className="font-mono text-sm">{category.slug}</TableCell>
                       <TableCell>{category.productCount}</TableCell>
                       <TableCell>{formatDate(category.createdAt)}</TableCell>
