@@ -169,7 +169,7 @@ export default function ProductDetailContent({ id }: ProductDetailContentProps) 
                             <div className="relative group">
                                 <div className="aspect-square overflow-hidden rounded-2xl border-2 border-white shadow-2xl bg-white relative">
                                     <Image
-                                        src={product.images[0] || "/placeholder.svg"}
+                                        src={product.images[0].replace("http://", "https://") || "/placeholder.svg"}
                                         alt={getLocalizedText(product.name, 'Product')}
                                         width={600}
                                         height={600}
@@ -197,7 +197,7 @@ export default function ProductDetailContent({ id }: ProductDetailContentProps) 
                                             aria-label={`View ${getLocalizedText(product.name, 'Product')} image ${index + 1}`}
                                         >
                                             <Image
-                                                src={image || "/placeholder.svg"}
+                                                src={image.replace("http://", "https://") || "/placeholder.svg"}
                                                 alt={`${getLocalizedText(product.name, 'Product')} - Image ${index + 1}`}
                                                 width={150}
                                                 height={150}

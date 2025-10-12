@@ -61,7 +61,7 @@ export default function ProductCard({ product }: { product: Product }) {
         const diffDays = (now.getTime() - updateDate.getTime()) / (1000 * 3600 * 24);
         return diffDays <= 7; // جديد إذا كان أقل من أسبوع
     };
-
+    const productImage = !imageError && (product.image || (product.images && product.images[0])) ? (product.image || product.images![0]) : "/placeholder.svg"
     return (
         <Card
             className={`group overflow-hidden hover:shadow-2xl transition-all duration-700 hover:-translate-y-3 border-2 border-gray-100 shadow-lg bg-white/95 backdrop-blur-sm relative cursor-pointer ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0'
@@ -77,7 +77,7 @@ export default function ProductCard({ product }: { product: Product }) {
                 <div className="relative aspect-[4/4] overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200">
                     {/* Product Image */}
                     <Image
-                        src={!imageError && (product.image || (product.images && product.images[0])) ? (product.image || product.images![0]) : "/placeholder.svg"}
+                        src={productImage.replace("http://", "https://")}
                         alt={getLocalizedText(product.name)}
                         className={cn(
                             "w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out",

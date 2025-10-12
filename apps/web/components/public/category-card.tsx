@@ -37,7 +37,7 @@ export default function CategoryCard({
                     {/* Image */}
                     <div className="relative">
                         <Image
-                            src={category.image || "/images/placeholder.png"}
+                            src={category.image?.replace("http://", "https://") || "/images/placeholder.png"}
                             alt={category.name[locale]}
                             width={140}
                             height={140}

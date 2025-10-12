@@ -40,7 +40,7 @@ export class UploadController {
       await fs.writeFile(filepath, processedImage)
 
       // Generate URL (adjust based on your server configuration)
-      const baseUrl = process.env.BASE_URL || `${req.protocol}://${req.get("host")}`
+      const baseUrl = process.env.BASE_URL || `https://${req.get("host")}`
       const imageUrl = `${baseUrl}/uploads/images/${filename}`
 
       // Get image metadata
@@ -108,7 +108,7 @@ export class UploadController {
         await fs.writeFile(filepath, processedImage)
 
         // Generate URL
-        const baseUrl = process.env.BASE_URL || `${req.protocol}://${req.get("host")}`
+        const baseUrl = process.env.BASE_URL || `https://${req.get("host")}`
         const imageUrl = `${baseUrl}/uploads/images/${filename}`
 
         // Get image metadata
