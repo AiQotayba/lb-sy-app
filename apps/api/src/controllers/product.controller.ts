@@ -13,7 +13,8 @@ export class ProductController {
   // Public: Get all products with filtering and pagination
   static getProducts = asyncHandler(async (req: Request<{ lang: any }, {}, {}, ProductQuery>, res: Response) => {
     const { category, search , viewHome } = req.query
-    const { page, limit, skip, sort } = PaginationUtil.getPaginationOptions(req.query)
+    let { page, limit, skip, sort } = PaginationUtil.getPaginationOptions(req.query)
+    console.log('Initial Pagination:', { page, limit, skip })
 
     const lang = req.lang as keyof LocalizedString
 
@@ -24,21 +25,61 @@ export class ProductController {
 
     if (viewHome) filter.viewHome = viewHome
 
-    // Add text search if provided
+    // Add multilingual search if provided
     if (search) {
-      filter.$text = { $search: SecurityUtil.sanitizeInput(search) }
+      const sanitizedSearch = SecurityUtil.sanitizeInput(search)
+      console.log('Search Query:', sanitizedSearch)
+      
+      // Try text search first
+      filter.$text = { $search: sanitizedSearch }
+      
+      // If no results found, fallback to regex search
+      const textSearchCount = await Product.countDocuments(filter)
+      console.log('Text Search Count:', textSearchCount)
+      
+      if (textSearchCount === 0) {
+        delete filter.$text
+        filter.$or = [
+          { "name.ar": { $regex: sanitizedSearch, $options: "i" } },
+          { "name.en": { $regex: sanitizedSearch, $options: "i" } },
+          { "description.ar": { $regex: sanitizedSearch, $options: "i" } },
+          { "description.en": { $regex: sanitizedSearch, $options: "i" } }
+        ]
+        console.log('Falling back to regex search')
+      }
+      
+      console.log('MongoDB Filter:', JSON.stringify(filter, null, 2))
+    }
+
+    // Get total count first
+    const total = await Product.countDocuments(filter)
+    console.log('Total Count:', total)
+
+    // Adjust pagination if needed
+    const totalPages = Math.ceil(total / limit)
+    if (page > totalPages && total > 0) {
+      page = totalPages
+      skip = (page - 1) * limit
+      console.log('Adjusted Pagination:', { page, limit, skip, totalPages })
     }
 
     // Execute query with population
-    const [products, total] = await Promise.all([
-      Product.find(filter)
-        .populate("category", `name slug image`)
-        .sort(sort)
-        .skip(skip)
-        .limit(limit)
-        .lean(),
-      Product.countDocuments(filter),
-    ])
+    console.log('Executing MongoDB Query...')
+    
+    const products = await Product.find(filter)
+      .populate("category", `name slug image`)
+      .sort(sort)
+      .skip(skip)
+      .limit(limit)
+      .lean()
+      .then(results => {
+        console.log('Query Results:', results.length, 'products found')
+        return results
+      })
+      .catch(err => {
+        console.error('Query Error:', err)
+        throw err
+      })
 
     // Transform products for response (localize content)
     const localizedProducts = products.map((product: any) => ({
@@ -176,7 +217,13 @@ export class ProductController {
     }
 
     if (search) {
-      filter.$text = { $search: SecurityUtil.sanitizeInput(search) }
+      const sanitizedSearch = SecurityUtil.sanitizeInput(search)
+      filter.$or = [
+        { "name.ar": { $regex: sanitizedSearch, $options: "i" } },
+        { "name.en": { $regex: sanitizedSearch, $options: "i" } },
+        { "description.ar": { $regex: sanitizedSearch, $options: "i" } },
+        { "description.en": { $regex: sanitizedSearch, $options: "i" } }
+      ]
     }
 
     // Execute query with population
