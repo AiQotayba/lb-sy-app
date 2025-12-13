@@ -24,7 +24,7 @@
       "linkifyjs": ">=4.3.2",
       "glob": ">=10.5.0",
       "js-yaml": ">=4.1.1",
-      "brace-expansion": ">=2.0.2",
+      "brace-expansion": "1.1.12",
       "@eslint/plugin-kit": ">=0.3.4",
       "validator": ">=13.15.22"
     }
