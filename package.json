@@ -17,5 +17,16 @@
   "packageManager": "pnpm@10.11.0",
   "engines": {
     "node": ">=18"
+  },
+  "pnpm": {
+    "overrides": {
+      "lodash": ">=4.17.21",
+      "linkifyjs": ">=4.3.2",
+      "glob": ">=10.5.0",
+      "js-yaml": ">=4.1.1",
+      "brace-expansion": ">=2.0.2",
+      "@eslint/plugin-kit": ">=0.3.4",
+      "validator": ">=13.15.22"
+    }
   }
 }

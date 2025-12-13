@@ -67,10 +67,10 @@ export class ProductController {
     console.log('Executing MongoDB Query...')
     
     const products = await Product.find(filter)
-      .populate("category", `name slug image`)
-      .sort(sort)
-      .skip(skip)
-      .limit(limit)
+        .populate("category", `name slug image`)
+        .sort(sort)
+        .skip(skip)
+        .limit(limit)
       .lean()
       .then(results => {
         console.log('Query Results:', results.length, 'products found')
