@@ -6,14 +6,14 @@
   "scripts": {
     "dev": "nodemon -r tsconfig-paths/register src/server.ts",
     "start": "node dist/server.js",
-    "build": "tsc",
+    "build": "tsc && tsc-alias",
     "test": "jest",
     "lint": "eslint src/**/*.ts",
     "seed": "turbo run seed",
     "clean": "turbo run clean",
     "dev:api": "nodemon src/server.ts",
     "stop:api": "Stop-Process -Id (Get-NetTCPConnection -LocalPort 4000).OwningProcess -Force",
-    "build:api": "tsc",
+    "build:api": "tsc && tsc-alias",
     "test:api": "jest",
     "lint:api": "eslint src/**/*.ts",
     "seed:api": "ts-node -r tsconfig-paths/register src/scripts/seed.ts",
@@ -25,6 +25,10 @@
   "dependencies": {
     "@sentry/node": "^7.77.0",
     "@tanstack/react-query": "^5.80.7",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/multer": "^1.4.11",
+    "@types/node": "^20.8.0",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
     "dotenv": "^16.3.1",
@@ -40,13 +44,9 @@
     "mongoose": "^8.24.1",
     "multer": "^2.2.0",
     "sharp": "^0.35.0",
+    "typescript": "^5.2.2",
     "winston": "^3.11.0",
-    "zod": "^3.22.4",
-    "@types/cors": "^2.8.17",
-    "@types/express": "^4.17.21",
-    "@types/multer": "^1.4.11",
-    "@types/node": "^20.8.0",
-    "typescript": "^5.2.2"
+    "zod": "^3.22.4"
   },
   "devDependencies": {
     "@types/jest": "^29.5.8",
@@ -58,6 +58,7 @@
     "nodemon": "^3.0.1",
     "rimraf": "^6.0.1",
     "ts-node": "^10.9.1",
+    "tsc-alias": "^1.9.1",
     "tsconfig-paths": "^4.2.0",
     "turbo": "^2.9.14"
   },
