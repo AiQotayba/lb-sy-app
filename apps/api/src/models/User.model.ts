@@ -1,5 +1,5 @@
 import { Schema, model, type Model } from "mongoose"
-import bcrypt from "bcrypt"
+import bcrypt from "bcryptjs"
 import type { IUser } from "@/types/custom/user"
 
 interface IUserMethods {
@@ -55,9 +55,9 @@ const UserSchema = new Schema<IUser, IUserModel, IUserMethods>(
     timestamps: true,
     toJSON: {
       transform: (doc, ret) => {
-        delete ret.password
-        delete ret.refreshToken
-        delete ret.__v
+        delete (ret as any).password
+        delete (ret as any).refreshToken
+        delete (ret as any).__v
         return ret
       },
     },
