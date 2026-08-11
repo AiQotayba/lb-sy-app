@@ -20,7 +20,16 @@ const baseConfig = {
   typescript: { ignoreBuildErrors: true },
   images: { domains: ['localhost', 'example.com'], unoptimized: true },
   outputFileTracingRoot: __dirname,
-  experimental: { clientTraceMetadata: true },
+  async rewrites() {
+    const backendOrigin = process.env.BACKEND_API_ORIGIN || 'http://127.0.0.1:4000';
+
+    return [
+      {
+        source: '/api/:path*',
+        destination: `${backendOrigin}/api/:path*`,
+      },
+    ];
+  },
 };
 
 // ⚡ دمج next-intl فقط بدون Sentry
